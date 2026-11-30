@@ -1,0 +1,3 @@
+(set|dim) {thing} to {value} (percent|%)
+set the (brightness|light) (of|in) {thing} to {value} (percent|%)
+(set|dim) the (light|lights) to {value} (percent|%)

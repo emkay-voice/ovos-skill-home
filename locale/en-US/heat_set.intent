@@ -1,0 +1,4 @@
+set the (heat|heating|temperature) to {value} degrees
+set the (heat|heating|temperature) in {thing} to {value} degrees
+set {thing} to {value} degrees
+heat {thing} to {value} degrees

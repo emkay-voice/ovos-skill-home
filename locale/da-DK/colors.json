@@ -1,0 +1,62 @@
+{
+ "rød": [
+  0,
+  100
+ ],
+ "rødt": [
+  0,
+  100
+ ],
+ "orange": [
+  30,
+  100
+ ],
+ "gul": [
+  55,
+  100
+ ],
+ "gult": [
+  55,
+  100
+ ],
+ "grøn": [
+  120,
+  100
+ ],
+ "grønt": [
+  120,
+  100
+ ],
+ "turkis": [
+  175,
+  100
+ ],
+ "blå": [
+  230,
+  100
+ ],
+ "blåt": [
+  230,
+  100
+ ],
+ "lilla": [
+  275,
+  100
+ ],
+ "pink": [
+  320,
+  60
+ ],
+ "lyserød": [
+  330,
+  40
+ ],
+ "varmt hvid": "warm",
+ "varmt": "warm",
+ "varm": "warm",
+ "koldt hvid": "cold",
+ "koldt": "cold",
+ "kold": "cold",
+ "hvid": "white",
+ "hvidt": "white"
+}

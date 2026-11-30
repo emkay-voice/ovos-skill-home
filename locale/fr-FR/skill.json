@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Maison",
+  "description": "Ta maison à la voix : lumières, chauffage, volets et ce qui se passe à la maison – toutes les marques dans une seule maison, et tout reste à la maison. Demande lequel quand deux choses portent le même nom, et prévient en cas d'eau ou de fumée.",
+  "examples": [
+    "Allume le lampadaire",
+    "Éteins la lumière",
+    "Mets le salon à 30 pour cent",
+    "Mets le chauffage de la chambre à 21 degrés",
+    "Quelle est la température dans la cuisine",
+    "Ferme les volets",
+    "Quelles lumières sont allumées"
+  ],
+  "tags": [
+    "maison",
+    "maison connectée",
+    "lumières",
+    "chauffage",
+    "emkay"
+  ]
+}

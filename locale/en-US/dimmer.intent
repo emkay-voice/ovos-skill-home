@@ -1,0 +1,5 @@
+(turn down|dim) {thing}
+make {thing} darker
+(turn down|dim) the (light|lights)
+less light
+make it darker

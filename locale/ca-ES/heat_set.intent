@@ -1,0 +1,4 @@
+posa la calefacció a {value} graus
+posa la calefacció de {thing} a {value} graus
+posa la temperatura a {value} graus
+regula {thing} a {value} graus

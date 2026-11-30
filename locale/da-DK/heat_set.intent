@@ -1,0 +1,4 @@
+sæt (varmen|temperaturen) til {value} grader
+sæt (varmen|temperaturen) i {thing} til {value} grader
+sæt {thing} til {value} grader
+varm {thing} op til {value} grader

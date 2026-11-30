@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Etxea",
+  "description": "Zure etxea ahotsez: argiak, berogailua, pertsianak eta etxean gertatzen dena – marka guztiak etxe bakarrean, eta dena etxean geratzen da. Zein den galdetzen du bi gauzak izen bera dutenean, eta abisatzen du ura edo kea badago.",
+  "examples": [
+    "Piztu zutikako lanpara",
+    "Itzali argia",
+    "Jarri egongela 30 ehunekoan",
+    "Jarri logelako berogailua 21 gradutan",
+    "Zer tenperatura dago sukaldean",
+    "Itxi pertsianak",
+    "Zein argi daude piztuta"
+  ],
+  "tags": [
+    "etxea",
+    "etxe adimenduna",
+    "argiak",
+    "berogailua",
+    "emkay"
+  ]
+}

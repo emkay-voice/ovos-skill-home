@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Thuis",
+  "description": "Je huis met je stem: lampen, verwarming, zonwering en wat er in huis gebeurt – alle merken in één huis, en alles blijft in huis. Vraagt welke als twee dingen dezelfde naam hebben, en waarschuwt bij water of rook.",
+  "examples": [
+    "Zet de staande lamp aan",
+    "Doe het licht uit",
+    "Zet de woonkamer op 30 procent",
+    "Zet de verwarming in de slaapkamer op 21 graden",
+    "Wat is de temperatuur in de keuken",
+    "Sluit de rolluiken",
+    "Welke lampen staan aan"
+  ],
+  "tags": [
+    "thuis",
+    "slim huis",
+    "lampen",
+    "verwarming",
+    "emkay"
+  ]
+}

@@ -1,0 +1,508 @@
+"""The home by voice: lights, heat, blinds and what's happening in the house.
+
+The skill is only the voice. The home itself – every brand, the rooms, the
+names – is ovos-PHAL-plugin-home, and the skill talks to it over the bus
+(``ovos.home.*``, its SPEC.md):
+
+* it hands the name the user said to ``ovos.home.find``, with the OVOS
+  device's ``site_id``, so "the light" means the room the device stands in;
+* when two things are equally likely it asks which, and remembers the answer
+  as an alias when that adds something;
+* it sets things with ``ovos.home.set`` and starts scenes;
+* it says what happens in the house (``ovos.home.event``) – alarms on every
+  OVOS device, the rest where it is turned on.
+
+When the home doesn't know the thing and the device is linked to Home
+Assistant (ovos-assist-pipeline-plugin's link), the sentence goes to Home
+Assistant's Assist instead, so nothing is lost by having both.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Optional
+
+from ovos_bus_client.message import Message
+from ovos_bus_client.session import SessionManager
+from ovos_workshop.decorators import intent_handler
+from ovos_workshop.skills import OVOSSkill
+
+#: how long to wait for the home's answer
+TIMEOUT = 3.0
+#: how long to wait for Home Assistant's Assist
+ASSIST_TIMEOUT = 10.0
+#: how much "turn it up/down" changes, in percent and in degrees
+STEP = 25
+HEAT_STEP = 1.0
+LOCALE = Path(__file__).resolve().parent / "locale"
+
+_NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+
+def number(text: str, lang: str) -> Optional[float]:
+    """A number said in digits ("21,5") or in words ("fifty")."""
+    if not text:
+        return None
+    m = _NUMBER.search(text)
+    if m:
+        return float(m.group().replace(",", "."))
+    try:
+        from ovos_number_parser import extract_number
+        n = extract_number(text, lang=lang)
+    except Exception:  # noqa: BLE001 - a language the parser doesn't have
+        n = None
+    return float(n) if n not in (None, False) else None
+
+
+def locale_file(lang: str, name: str) -> Optional[Path]:
+    """The skill's own file for a language: da-DK, then any da-*, then en-US."""
+    for cand in [lang, *sorted(p.name for p in LOCALE.iterdir() if p.name.split("-")[0] == lang.split("-")[0]),
+                 "en-US"]:
+        f = LOCALE / cand / name
+        if f.is_file():
+            return f
+    return None
+
+
+class HomeSkill(OVOSSkill):
+
+    def initialize(self):
+        #: the last utterance from each OVOS device, to answer it there later
+        self.heard: dict[str, Message] = {}
+        self.add_event("recognizer_loop:utterance", self._remember_device)
+        self.add_event("ovos.home.event", self.handle_home_event)
+
+    # ---- talking to the home ------------------------------------------------
+
+    def _ask(self, msg_type: str, data: dict, message: Optional[Message] = None,
+             timeout: float = TIMEOUT) -> Optional[dict]:
+        msg = (message.forward(msg_type, data) if message else Message(msg_type, data))
+        reply = self.bus.wait_for_response(msg, timeout=timeout)
+        return reply.data if reply else None
+
+    def _site(self, message: Message) -> Optional[str]:
+        try:
+            return SessionManager.get(message).site_id
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _lang(self, message: Message) -> str:
+        try:
+            return SessionManager.get(message).lang or self.lang
+        except Exception:  # noqa: BLE001
+            return self.lang
+
+    def _words(self, message: Message, name: str) -> list[str]:
+        f = locale_file(self._lang(message), name)
+        if not f:
+            return []
+        return [w.strip().casefold() for w in f.read_text(encoding="utf-8").splitlines() if w.strip()]
+
+    def _says_all(self, message: Message, text: str) -> bool:
+        words = set(re.findall(r"\w+", (text or "").casefold()))
+        return bool(words & set(self._words(message, "all.voc")))
+
+    def _find(self, message: Message, text: str, kind: Optional[str] = None) -> Optional[dict]:
+        """What the user meant: {"id", "type", "name"} – asking back if unsure.
+
+        None when the home didn't answer, {} when nothing matched (and nothing
+        was said yet: the caller decides).
+        """
+        site = self._site(message)
+        found = self._ask("ovos.home.find", {"text": text or "", "kind": kind, "site_id": site}, message)
+        if found is None:
+            return None
+        if found.get("match"):
+            return {"id": found["match"], "type": found["type"]}
+        candidates = found.get("candidates") or []
+        if not candidates:
+            return {}
+        choice = self._which(message, candidates)
+        if choice is None:
+            return {"asked": True}
+        # remember what the user called it, when that tells more than its name
+        if choice["type"] == "device" and text and not self._same_name(text, choice["name"]):
+            self._ask("ovos.home.device.update", {"id": choice["id"], "add_alias": text}, message)
+        return {"id": choice["id"], "type": choice["type"]}
+
+    @staticmethod
+    def _same_name(text: str, name: str) -> bool:
+        a, b = re.findall(r"\w+", text.casefold()), re.findall(r"\w+", name.casefold())
+        return len(a) == len(b) and all(x.startswith(y[:4]) or y.startswith(x[:4]) for x, y in zip(a, b))
+
+    def _which(self, message: Message, candidates: list[dict]) -> Optional[dict]:
+        rooms = self._room_names(message)
+        names = [self._spoken(c, rooms) for c in candidates]
+        options = self._join(message, names, "or")
+        reply = self.get_response("which", {"options": options}, num_retries=0)
+        if not reply:
+            return None
+        said = set(re.findall(r"\w+", reply.casefold()))
+        best, best_score = None, 0
+        for c, spoken in zip(candidates, names):
+            words = set(re.findall(r"\w+", spoken.casefold()))
+            score = sum(1 for w in words for s in said if s.startswith(w[:4]) or w.startswith(s[:4]))
+            if score > best_score:
+                best, best_score = c, score
+        if best is None:
+            # "the first one" / "the second one" – or a number
+            n = number(reply, self._lang(message))
+            if n and 1 <= int(n) <= len(candidates):
+                best = candidates[int(n) - 1]
+        return best
+
+    def _room_names(self, message: Message) -> dict:
+        home = self._ask("ovos.home.get", {}, message) or {}
+        return {r["id"]: r["name"] for r in home.get("rooms", [])}
+
+    def _spoken(self, candidate: dict, rooms: dict) -> str:
+        room = rooms.get(candidate.get("room") or "")
+        if room and candidate.get("type") != "room":
+            return self.dialog_renderer.render("in_room", {"name": candidate["name"], "room": room}) \
+                if self.dialog_renderer else f'{candidate["name"]} ({room})'
+        return candidate["name"]
+
+    def _join(self, message: Message, items: list[str], word: str) -> str:
+        if len(items) <= 1:
+            return "".join(items)
+        joiner = (self._words(message, f"{word}.voc") or [word])[0]
+        return f'{", ".join(items[:-1])} {joiner} {items[-1]}'
+
+    def _name_of(self, message: Message, found: dict) -> str:
+        kind = found.get("type")
+        if kind == "room":
+            room = self._ask("ovos.home.room.get", {"id": found["id"]}, message) or {}
+            return (room.get("room") or {}).get("name", "")
+        if kind == "device":
+            dev = self._ask("ovos.home.device.get", {"id": found["id"]}, message) or {}
+            return (dev.get("device") or {}).get("name", "")
+        home = self._ask("ovos.home.get", {}, message) or {}
+        return next((s["name"] for s in home.get("scenes", []) if s["id"] == found["id"]), "")
+
+    def _target(self, found: dict, kind: Optional[str]) -> dict:
+        if found["type"] == "room":
+            t = {"rooms": [found["id"]]}
+            if kind:
+                t["kind"] = kind
+            return t
+        return {"devices": [found["id"]]}
+
+    def _set(self, message: Message, target: dict, set_: Optional[dict] = None,
+             change: Optional[dict] = None) -> Optional[dict]:
+        data = {"target": target}
+        if set_:
+            data["set"] = set_
+        if change:
+            data["change"] = change
+        return self._ask("ovos.home.set", data, message)
+
+    def _assist(self, message: Message) -> bool:
+        """Hand the sentence to Home Assistant's Assist, if the device is linked."""
+        utterance = message.data.get("utterance", "")
+        if not utterance:
+            return False
+        reply = self._ask("ovos.assist.process", {"utterance": utterance, "lang": self._lang(message)},
+                          message, timeout=ASSIST_TIMEOUT)
+        if not reply or not reply.get("speech"):
+            return False
+        self.speak(reply["speech"])
+        return True
+
+    def _resolve(self, message: Message, kind: Optional[str] = None,
+                 fallback_kind: Optional[str] = "light") -> Optional[dict]:
+        """The thing the sentence is about, or None when something was said already."""
+        text = message.data.get("thing", "") or ""
+        found = self._find(message, text, kind)
+        if found is None:
+            self.speak_dialog("no_home")
+            return None
+        if found.get("asked"):
+            return None
+        if not found and fallback_kind and fallback_kind != kind:
+            found = self._find(message, text, fallback_kind) or {}
+            kind = fallback_kind if found else kind
+            if found.get("asked"):
+                return None
+        if not found:
+            if not self._assist(message):
+                if text:
+                    self.speak_dialog("not_found", {"thing": text})
+                else:
+                    self.speak_dialog("no_room")
+            return None
+        found["kind"] = kind
+        found["name"] = self._name_of(message, found)
+        return found
+
+    def _report(self, message: Message, result: Optional[dict], dialog: str, data: dict) -> None:
+        if result is None:
+            self.speak_dialog("no_home")
+        elif result.get("ok"):
+            self.speak_dialog(dialog, data)
+        elif any(r.get("error") == "not_supported" for r in result.get("results", [])):
+            self.speak_dialog("cant", data)
+        else:
+            self.speak_dialog("failed", data)
+
+    # ---- on and off ---------------------------------------------------------
+
+    def _on_off(self, message: Message, on: bool):
+        text = message.data.get("thing", "") or ""
+        if self._says_all(message, text):
+            result = self._set(message, {"all": True, "kind": "light"}, {"on": on})
+            return self._report(message, result, "all_on" if on else "all_off", {})
+        found = self._resolve(message)
+        if not found:
+            return
+        if found["type"] == "scene":
+            if on:
+                result = self._ask("ovos.home.scene.activate", {"id": found["id"]}, message)
+                return self._report(message, result, "scene", {"name": found["name"]})
+            return self.speak_dialog("cant", {"name": found["name"]})
+        kind = found.get("kind") or ("light" if found["type"] == "room" else None)
+        result = self._set(message, self._target(found, kind), {"on": on})
+        self._report(message, result, "on" if on else "off", {"name": found["name"]})
+
+    @intent_handler("turn_on.intent")
+    def handle_turn_on(self, message):
+        self._on_off(message, True)
+
+    @intent_handler("turn_off.intent")
+    def handle_turn_off(self, message):
+        self._on_off(message, False)
+
+    # ---- light ----------------------------------------------------------------
+
+    @intent_handler("brightness.intent")
+    def handle_brightness(self, message):
+        value = number(message.data.get("value", ""), self._lang(message))
+        if value is None:
+            return self.speak_dialog("no_value")
+        found = self._resolve(message, fallback_kind="light")
+        if not found:
+            return
+        value = max(0, min(100, int(round(value))))
+        set_ = {"brightness": value} if value else {"on": False}
+        result = self._set(message, self._target(found, found.get("kind") or "light"), set_)
+        self._report(message, result, "brightness", {"name": found["name"], "value": value})
+
+    def _brighter(self, message, sign: int):
+        thing = message.data.get("thing") or ""
+        words = thing.split()
+        heat = set(self._words(message, "heat.voc"))
+        at = next((i for i, w in enumerate(words[:2]) if w.casefold() in heat), None)
+        if at is not None:
+            # "turn up the heat in the kitchen": the heat, not the light
+            rest = words[at + 1:]
+            if rest and rest[0].casefold() in self._words(message, "in.voc"):
+                rest = rest[1:]
+            data = dict(message.data, thing=" ".join(rest))
+            return self._heat_change(message.forward(message.msg_type, data), sign)
+        if _NUMBER.search(thing) or number(thing.split()[-1] if thing.split() else "", self._lang(message)):
+            # "dim the kitchen to 40 percent": a number is a brightness
+            words = thing.split()
+            for i in range(len(words)):
+                if number(words[i], self._lang(message)) is not None:
+                    rest = " ".join(words[:i])
+                    stop = set(self._words(message, "to.voc"))
+                    while rest.split() and rest.split()[-1].casefold() in stop:
+                        rest = " ".join(rest.split()[:-1])
+                    data = dict(message.data, thing=rest, value=" ".join(words[i:]))
+                    return self.handle_brightness(message.forward(message.msg_type, data))
+        found = self._resolve(message, fallback_kind="light")
+        if not found:
+            return
+        result = self._set(message, self._target(found, found.get("kind") or "light"),
+                           change={"brightness": sign * STEP})
+        self._report(message, result, "brighter" if sign > 0 else "dimmer", {"name": found["name"]})
+
+    @intent_handler("brighter.intent")
+    def handle_brighter(self, message):
+        self._brighter(message, +1)
+
+    @intent_handler("dimmer.intent")
+    def handle_dimmer(self, message):
+        self._brighter(message, -1)
+
+    def colours(self, message: Message) -> dict:
+        f = locale_file(self._lang(message), "colors.json")
+        return json.loads(f.read_text(encoding="utf-8")) if f else {}
+
+    @intent_handler("color.intent")
+    def handle_color(self, message):
+        said = (message.data.get("color") or "").casefold().strip()
+        table = self.colours(message)
+        value = table.get(said)
+        if value is None:
+            value = next((v for k, v in table.items() if k in said or said in k), None) if said else None
+        if value is None:
+            return self.speak_dialog("no_color", {"color": said})
+        found = self._resolve(message, fallback_kind="light")
+        if not found:
+            return
+        set_ = {"color_temp": {"warm": 2700, "cold": 5000, "white": 4000}[value]} \
+            if isinstance(value, str) else {"color": {"h": value[0], "s": value[1]}}
+        result = self._set(message, self._target(found, found.get("kind") or "light"), set_)
+        self._report(message, result, "color", {"name": found["name"], "color": said})
+
+    # ---- heat ---------------------------------------------------------------
+
+    @intent_handler("heat_set.intent")
+    def handle_heat_set(self, message):
+        value = number(message.data.get("value", ""), self._lang(message))
+        if value is None:
+            return self.speak_dialog("no_value")
+        found = self._resolve(message, kind="climate", fallback_kind=None) \
+            if message.data.get("thing") else self._here(message, "climate")
+        if not found:
+            return
+        result = self._set(message, self._target(found, "climate"), {"target_temperature": value})
+        self._report(message, result, "heat", {"name": found["name"], "value": self._num(value)})
+
+    def _heat_change(self, message, sign: int):
+        found = self._resolve(message, kind="climate", fallback_kind=None) \
+            if message.data.get("thing") else self._here(message, "climate")
+        if not found:
+            return
+        result = self._set(message, self._target(found, "climate"), change={"target_temperature": sign * HEAT_STEP})
+        self._report(message, result, "warmer" if sign > 0 else "colder", {"name": found["name"]})
+
+    @intent_handler("warmer.intent")
+    def handle_warmer(self, message):
+        self._heat_change(message, +1)
+
+    @intent_handler("colder.intent")
+    def handle_colder(self, message):
+        self._heat_change(message, -1)
+
+    def _here(self, message: Message, kind: str) -> Optional[dict]:
+        """The room the OVOS device stands in, for a sentence without a name."""
+        found = self._find(message, "", kind)
+        if found is None:
+            self.speak_dialog("no_home")
+            return None
+        if not found or found.get("asked"):
+            if not found and not self._assist(message):
+                self.speak_dialog("no_room")
+            return None
+        found["kind"] = kind
+        found["name"] = self._name_of(message, found)
+        return found
+
+    @staticmethod
+    def _num(v: float):
+        v = round(float(v), 1)
+        return int(v) if v.is_integer() else v
+
+    @intent_handler("temperature.intent")
+    def handle_temperature(self, message):
+        text = message.data.get("thing") or ""
+        found = self._find(message, text, "sensor") if text else self._find(message, "", "sensor")
+        if found is None:
+            return self.speak_dialog("no_home")
+        if found.get("asked"):
+            return
+        if not found:
+            if not self._assist(message):
+                self.speak_dialog("no_room")
+            return
+        if found["type"] == "room":
+            room = self._ask("ovos.home.room.get", {"id": found["id"]}, message) or {}
+            temps = [d["state"]["temperature"] for d in room.get("devices", [])
+                     if isinstance(d.get("state", {}).get("temperature"), (int, float))]
+            name = (room.get("room") or {}).get("name", "")
+        else:
+            dev = (self._ask("ovos.home.device.get", {"id": found["id"]}, message) or {}).get("device") or {}
+            t = dev.get("state", {}).get("temperature")
+            temps = [t] if isinstance(t, (int, float)) else []
+            name = dev.get("name", "")
+        if not temps:
+            if not self._assist(message):
+                self.speak_dialog("no_temperature", {"name": name})
+            return
+        self.speak_dialog("temperature", {"name": name, "value": self._num(sum(temps) / len(temps))})
+
+    # ---- blinds -------------------------------------------------------------
+
+    def _blind(self, message, position: int):
+        found = self._resolve(message, kind="blind", fallback_kind=None) \
+            if message.data.get("thing") else self._here(message, "blind")
+        if not found:
+            return
+        result = self._set(message, self._target(found, "blind"), {"position": position})
+        self._report(message, result, "opened" if position else "closed", {"name": found["name"]})
+
+    @intent_handler("open.intent")
+    def handle_open(self, message):
+        self._blind(message, 100)
+
+    @intent_handler("close.intent")
+    def handle_close(self, message):
+        self._blind(message, 0)
+
+    # ---- asking -------------------------------------------------------------
+
+    @intent_handler("status.intent")
+    def handle_status(self, message):
+        found = self._resolve(message, fallback_kind=None)
+        if not found:
+            return
+        if found["type"] != "device":
+            return self.speak_dialog("cant", {"name": found["name"]})
+        dev = (self._ask("ovos.home.device.get", {"id": found["id"]}, message) or {}).get("device") or {}
+        state, name = dev.get("state", {}), dev.get("name", found["name"])
+        if not dev.get("available", True):
+            self.speak_dialog("unavailable", {"name": name})
+        elif isinstance(state.get("open"), bool):
+            self.speak_dialog("is_open" if state["open"] else "is_closed", {"name": name})
+        elif isinstance(state.get("on"), bool):
+            if state["on"] and isinstance(state.get("brightness"), (int, float)):
+                self.speak_dialog("is_on_at", {"name": name, "value": int(state["brightness"])})
+            else:
+                self.speak_dialog("is_on" if state["on"] else "is_off", {"name": name})
+        elif isinstance(state.get("temperature"), (int, float)):
+            self.speak_dialog("temperature", {"name": name, "value": self._num(state["temperature"])})
+        else:
+            self.speak_dialog("cant", {"name": name})
+
+    @intent_handler("which_on.intent")
+    def handle_which_on(self, message):
+        home = self._ask("ovos.home.get", {}, message)
+        if home is None:
+            return self.speak_dialog("no_home")
+        rooms = {r["id"]: r["name"] for r in home.get("rooms", [])}
+        on = [d for d in home.get("devices", []) if d["kind"] == "light" and d["state"].get("on")]
+        if not on:
+            return self.speak_dialog("none_on")
+        names = [self._spoken({**d, "type": "device"}, rooms) for d in on]
+        self.speak_dialog("lights_on", {"names": self._join(message, names, "and"), "count": len(on)})
+
+    # ---- what happens in the house --------------------------------------------
+
+    def _remember_device(self, message: Message):
+        site = self._site(message)
+        if site:
+            self.heard[site] = message
+
+    def handle_home_event(self, message: Message):
+        ev = message.data
+        if not ev.get("announce"):
+            return
+        dialog = "event." + ev.get("type", "")
+        if not locale_file(self.lang, dialog + ".dialog"):
+            return
+        home = self._ask("ovos.home.get", {}) or {}
+        rooms = {r["id"]: r["name"] for r in home.get("rooms", [])}
+        devices = {d["id"]: d["name"] for d in home.get("devices", [])}
+        data = {"name": devices.get(ev.get("device") or "", ""), "room": rooms.get(ev.get("room") or "", "")}
+        quiet = set(ev.get("quiet_sites") or [])
+        places = {s: m for s, m in self.heard.items() if s not in quiet}
+        if not places:
+            if self._site(message) not in quiet:
+                self.speak_dialog(dialog, data)
+            return
+        for heard in places.values():
+            # answered where that OVOS device heard us last – a satellite too
+            utterance = self.dialog_renderer.render(dialog, data) if self.dialog_renderer else dialog
+            self.bus.emit(heard.reply("speak", {"utterance": utterance, "lang": self.lang}))

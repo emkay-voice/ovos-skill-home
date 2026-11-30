@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Zuhause",
+  "description": "Dein Zuhause per Stimme: Licht, Heizung, Rollos und was im Haus passiert – alle Marken in einem Zuhause, alles bleibt im Haus. Fragt nach, wenn zwei Dinge gleich heißen, und sagt Bescheid bei Wasser oder Rauch.",
+  "examples": [
+    "Schalte die Stehlampe ein",
+    "Mach das Licht aus",
+    "Dimme das Wohnzimmer auf 30 Prozent",
+    "Stell die Heizung im Schlafzimmer auf 21 Grad",
+    "Wie ist die Temperatur im Wohnzimmer",
+    "Schließe die Rollos",
+    "Welche Lampen sind an"
+  ],
+  "tags": [
+    "zuhause",
+    "smart home",
+    "licht",
+    "heizung",
+    "emkay"
+  ]
+}

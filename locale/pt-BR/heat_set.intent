@@ -1,0 +1,4 @@
+coloca o aquecimento em {value} graus
+coloca o aquecimento (de|no|na) {thing} em {value} graus
+ajusta a temperatura para {value} graus
+ajusta {thing} para {value} graus

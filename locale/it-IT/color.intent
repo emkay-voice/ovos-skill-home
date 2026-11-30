@@ -1,0 +1,4 @@
+fai {thing} {color}
+cambia il colore di {thing} in {color}
+fai la luce {color}
+colora {thing} di {color}

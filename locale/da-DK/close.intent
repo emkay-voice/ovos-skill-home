@@ -1,0 +1,5 @@
+luk {thing}
+luk (gardinet|gardinerne|rullegardinet|rullegardinerne)
+rul {thing} ned
+træk {thing} ned
+rul (gardinet|gardinerne|rullegardinet|rullegardinerne) ned

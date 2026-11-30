@@ -1,0 +1,39 @@
+{
+ "rood": [
+  0,
+  100
+ ],
+ "oranje": [
+  30,
+  100
+ ],
+ "geel": [
+  55,
+  100
+ ],
+ "groen": [
+  120,
+  100
+ ],
+ "turquoise": [
+  175,
+  100
+ ],
+ "blauw": [
+  230,
+  100
+ ],
+ "paars": [
+  275,
+  100
+ ],
+ "roze": [
+  320,
+  60
+ ],
+ "warm wit": "warm",
+ "warm": "warm",
+ "koud wit": "cold",
+ "koud": "cold",
+ "wit": "white"
+}

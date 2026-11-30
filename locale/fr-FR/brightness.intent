@@ -1,0 +1,4 @@
+mets {thing} à {value} (pour cent|%)
+règle {thing} à {value} (pour cent|%)
+mets la lumière à {value} (pour cent|%)
+règle la luminosité de {thing} à {value} (pour cent|%)

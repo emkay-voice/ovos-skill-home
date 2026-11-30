@@ -1,0 +1,39 @@
+{
+ "gorria": [
+  0,
+  100
+ ],
+ "laranja": [
+  30,
+  100
+ ],
+ "horia": [
+  55,
+  100
+ ],
+ "berdea": [
+  120,
+  100
+ ],
+ "turkesa": [
+  175,
+  100
+ ],
+ "urdina": [
+  230,
+  100
+ ],
+ "morea": [
+  275,
+  100
+ ],
+ "arrosa": [
+  320,
+  60
+ ],
+ "zuri epela": "warm",
+ "epela": "warm",
+ "zuri hotza": "cold",
+ "hotza": "cold",
+ "zuria": "white"
+}

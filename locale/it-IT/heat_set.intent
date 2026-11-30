@@ -1,0 +1,4 @@
+metti il riscaldamento a {value} gradi
+metti il riscaldamento (di|in) {thing} a {value} gradi
+imposta la temperatura a {value} gradi
+imposta {thing} a {value} gradi

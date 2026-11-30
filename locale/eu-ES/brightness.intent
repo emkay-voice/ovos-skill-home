@@ -1,0 +1,4 @@
+jarri {thing} ehuneko {value}ean
+jarri {thing} {value} (ehunekoan|%)
+jarri argia {value} (ehunekoan|%)
+jarri {thing} distira {value} (ehunekoan|%)

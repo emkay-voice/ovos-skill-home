@@ -1,0 +1,4 @@
+mets {thing} en {color}
+change la couleur de {thing} en {color}
+mets la lumière en {color}
+lumière {color} dans {thing}

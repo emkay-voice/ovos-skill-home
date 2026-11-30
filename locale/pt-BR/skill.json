@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Casa",
+  "description": "Sua casa por voz: luzes, aquecimento, persianas e o que acontece em casa – todas as marcas em uma só casa, e tudo fica em casa. Pergunta qual quando duas coisas têm o mesmo nome e avisa se houver água ou fumaça.",
+  "examples": [
+    "Liga o abajur",
+    "Apaga a luz",
+    "Coloca a sala em 30 por cento",
+    "Coloca o aquecimento no quarto em 21 graus",
+    "Que temperatura está na cozinha",
+    "Fecha as persianas",
+    "Quais luzes estão acesas"
+  ],
+  "tags": [
+    "casa",
+    "casa inteligente",
+    "luzes",
+    "aquecimento",
+    "emkay"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Casa",
+  "description": "La teva casa amb la veu: llums, calefacció, persianes i el que passa a casa – totes les marques en una sola casa, i tot es queda a casa. Pregunta quin quan dues coses es diuen igual i avisa si hi ha aigua o fum.",
+  "examples": [
+    "Encén el llum de peu",
+    "Apaga el llum",
+    "Posa el menjador al 30 per cent",
+    "Posa la calefacció de l'habitació a 21 graus",
+    "Quina temperatura fa a la cuina",
+    "Tanca les persianes",
+    "Quins llums estan encesos"
+  ],
+  "tags": [
+    "casa",
+    "casa intel·ligent",
+    "llums",
+    "calefacció",
+    "emkay"
+  ]
+}

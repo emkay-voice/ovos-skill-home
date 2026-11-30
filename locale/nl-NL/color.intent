@@ -1,0 +1,4 @@
+maak {thing} {color}
+verander de kleur van {thing} naar {color}
+maak het licht {color}
+kleur {thing} {color}

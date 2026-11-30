@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Casa",
+  "description": "La tua casa con la voce: luci, riscaldamento, tapparelle e quello che succede in casa – tutte le marche in un'unica casa, e tutto resta in casa. Chiede quale quando due cose hanno lo stesso nome e avvisa se c'è acqua o fumo.",
+  "examples": [
+    "Accendi la lampada da terra",
+    "Spegni la luce",
+    "Metti il soggiorno al 30 per cento",
+    "Metti il riscaldamento in camera a 21 gradi",
+    "Che temperatura c'è in cucina",
+    "Chiudi le tapparelle",
+    "Quali luci sono accese"
+  ],
+  "tags": [
+    "casa",
+    "casa intelligente",
+    "luci",
+    "riscaldamento",
+    "emkay"
+  ]
+}

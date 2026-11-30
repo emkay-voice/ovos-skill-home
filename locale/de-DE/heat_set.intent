@@ -1,0 +1,4 @@
+stell die (heizung|temperatur) auf {value} grad
+stell die (heizung|temperatur) im {thing} auf {value} grad
+stell {thing} auf {value} grad
+heize {thing} auf {value} grad

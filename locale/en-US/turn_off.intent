@@ -1,0 +1,6 @@
+turn off {thing}
+switch off {thing}
+turn {thing} off
+switch {thing} off
+turn off the (light|lights)
+(light|lights) off

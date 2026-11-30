@@ -1,0 +1,4 @@
+open {thing}
+open de (rolluiken|gordijnen|zonwering)
+doe {thing} omhoog
+doe de rolluiken omhoog

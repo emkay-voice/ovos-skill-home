@@ -1,0 +1,39 @@
+{
+ "vermell": [
+  0,
+  100
+ ],
+ "taronja": [
+  30,
+  100
+ ],
+ "groc": [
+  55,
+  100
+ ],
+ "verd": [
+  120,
+  100
+ ],
+ "turquesa": [
+  175,
+  100
+ ],
+ "blau": [
+  230,
+  100
+ ],
+ "lila": [
+  275,
+  100
+ ],
+ "rosa": [
+  320,
+  60
+ ],
+ "blanc càlid": "warm",
+ "càlid": "warm",
+ "blanc fred": "cold",
+ "fred": "cold",
+ "blanc": "white"
+}

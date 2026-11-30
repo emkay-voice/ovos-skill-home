@@ -1,0 +1,4 @@
+gør {thing} {color}
+gør lyset {color}
+{color} lys i {thing}
+skift farven på {thing} til {color}

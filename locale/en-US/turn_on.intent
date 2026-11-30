@@ -1,0 +1,7 @@
+turn on {thing}
+switch on {thing}
+turn {thing} on
+switch {thing} on
+turn on the (light|lights)
+(light|lights) on
+start {thing}

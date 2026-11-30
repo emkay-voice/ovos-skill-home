@@ -1,0 +1,4 @@
+close {thing}
+close the (blind|blinds|curtains)
+(lower|pull down) {thing}
+(lower|pull down) the (blind|blinds)

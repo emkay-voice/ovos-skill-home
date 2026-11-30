@@ -1,0 +1,191 @@
+"""The handlers against the real home: the manager with the demo house, on a bus."""
+import time
+from unittest.mock import MagicMock
+
+import pytest
+from ovos_bus_client.message import Message
+from ovos_utils.fakebus import FakeBus
+
+import ovos_skill_home as sk
+
+demo = pytest.importorskip("ovos_home_plugin_demo")
+from ovos_phal_plugin_home import HomePlugin  # noqa: E402
+
+
+@pytest.fixture
+def house(tmp_path):
+    bus = FakeBus()
+    brand = demo.DemoBrand({"language": "da"})
+    plugin = HomePlugin(bus=bus, config={"data_dir": str(tmp_path)}, brands={"demo": brand})
+    end = time.time() + 3
+    while plugin.status.get("demo") != "ok" and time.time() < end:
+        time.sleep(0.02)
+    yield bus, brand, plugin
+    plugin.shutdown()
+
+
+@pytest.fixture
+def skill(house, monkeypatch):
+    bus, brand, plugin = house
+    monkeypatch.setattr(sk.OVOSSkill, "__init__", lambda self, *a, **k: None)
+    monkeypatch.setattr(sk.OVOSSkill, "__del__", lambda self: None, raising=False)
+    s = sk.HomeSkill()
+    monkeypatch.setattr(sk.HomeSkill, "bus", bus, raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "lang", "da-DK", raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "dialog_renderer", None, raising=False)
+    s.speak_dialog = MagicMock()
+    s.speak = MagicMock()
+    s.get_response = MagicMock(return_value=None)
+    s.heard = {}
+    s.brand = brand
+    bus.on("ovos.home.event", s.handle_home_event)
+    return s
+
+
+def msg(thing="", site=None, **data):
+    ctx = {"session": {"session_id": site or "test", "site_id": site or "unknown", "lang": "da-DK"}}
+    return Message("intent", {"thing": thing, "utterance": thing, **data}, ctx)
+
+
+def said(s):
+    return [(c.args[0], c.args[1] if len(c.args) > 1 else None) for c in s.speak_dialog.call_args_list]
+
+
+def state(s, device):
+    return s.brand._device(device).state
+
+
+def test_turn_on_by_name(skill):
+    skill.handle_turn_on(msg("standerlampen"))
+    assert state(skill, "floor")["on"] is True
+    assert said(skill) == [("on", {"name": "Standerlampe"})]
+
+
+def test_turn_off_the_light_where_you_stand(skill):
+    skill.bus.emit(Message("ovos.home.site.update", {"site_id": "stue-emkay", "room": "home:stue"}))
+    skill.handle_turn_off(msg("lyset", site="stue-emkay"))
+    assert state(skill, "ceiling")["on"] is False
+    assert said(skill) == [("off", {"name": "Stue"})]
+
+
+def test_two_ceiling_lamps_ask_which(skill):
+    skill.get_response.return_value = "den i køkkenet"
+    skill.handle_turn_on(msg("loftlampen"))
+    assert skill.get_response.call_args.args[0] == "which"
+    assert state(skill, "kitchen_ceiling")["on"] is True
+    assert said(skill) == [("on", {"name": "Loftlampe"})]
+
+
+def test_an_answer_that_adds_something_is_remembered(skill):
+    skill.get_response.return_value = "køkkenet"
+    skill.handle_turn_on(msg("lampen over bordet i"))       # nothing matches: not_found
+    skill.speak_dialog.reset_mock()
+    skill.bus.emit(Message("ovos.home.device.update", {"id": "demo:kitchen_ceiling", "add_alias": "lampen over bordet"}))
+    skill.handle_turn_on(msg("lampen over bordet"))
+    assert state(skill, "kitchen_ceiling")["on"] is True
+
+
+def test_no_answer_to_which_does_nothing(skill):
+    skill.handle_turn_on(msg("loftlampen"))
+    assert said(skill) == [] and not state(skill, "kitchen_ceiling")["on"]
+
+
+def test_all_lights_off(skill):
+    skill.handle_turn_off(msg("alt lyset"))
+    assert not any(d.state.get("on") for d in skill.brand.house.devices if d.kind == "light")
+    assert said(skill) == [("all_off", {})]
+
+
+def test_a_scene(skill):
+    skill.handle_turn_on(msg("film"))
+    assert state(skill, "strip")["brightness"] == 20
+    assert said(skill) == [("scene", {"name": "Film"})]
+
+
+def test_brightness_and_dim_with_a_number(skill):
+    skill.handle_brightness(msg("standerlampen", value="30"))
+    assert state(skill, "floor") == {"on": True, "brightness": 30}
+    skill.handle_dimmer(msg("standerlampen til 10 procent"))
+    assert state(skill, "floor")["brightness"] == 10
+    skill.handle_dimmer(msg("standerlampen"))
+    assert state(skill, "floor")["on"] is False            # 10 - 25: off
+
+
+def test_colour(skill):
+    skill.handle_color(msg("lyskæden", color="blå"))
+    assert state(skill, "strip")["color"] == {"h": 230, "s": 100}
+    skill.handle_color(msg("loftlampen i stuen", color="varmt hvid"))
+    assert state(skill, "ceiling")["color_temp"] == 2700
+    skill.handle_color(msg("lyskæden", color="plaid"))
+    assert said(skill)[-1] == ("no_color", {"color": "plaid"})
+
+
+def test_heat(skill):
+    skill.handle_heat_set(msg("stuen", value="22,5"))
+    assert state(skill, "radiator")["target_temperature"] == 22.5
+    skill.handle_dimmer(msg("varmen i stuen"))
+    assert state(skill, "radiator")["target_temperature"] == 21.5
+
+
+def test_temperature(skill):
+    skill.handle_temperature(msg("stuen"))
+    assert said(skill) == [("temperature", {"name": "Stue", "value": 20.9})]   # radiator and air sensor
+
+
+def test_blinds(skill):
+    skill.handle_close(msg("rullegardinet"))
+    assert state(skill, "blind")["position"] == 0
+
+
+def test_status_and_which_are_on(skill):
+    skill.handle_status(msg("hoveddøren"))
+    skill.handle_status(msg("loftlampen i stuen"))
+    skill.handle_which_on(msg())
+    assert said(skill)[0] == ("is_closed", {"name": "Hoveddør"})
+    assert said(skill)[1] == ("is_on_at", {"name": "Loftlampe", "value": 70})
+    assert said(skill)[2][0] == "lights_on"
+
+
+def test_unknown_goes_to_assist_when_linked(skill):
+    skill.bus.on("ovos.assist.process", lambda m: skill.bus.emit(
+        m.response({"speech": "Fjernsynet er tændt", "response_type": "action_done"})))
+    skill.handle_turn_on(msg("fjernsynet"))
+    skill.speak.assert_called_once_with("Fjernsynet er tændt")
+
+
+def test_unknown_without_assist(skill):
+    skill.handle_turn_on(msg("fjernsynet"))
+    assert said(skill) == [("not_found", {"thing": "fjernsynet"})]
+
+
+def test_no_home(monkeypatch):
+    monkeypatch.setattr(sk.OVOSSkill, "__init__", lambda self, *a, **k: None)
+    monkeypatch.setattr(sk.OVOSSkill, "__del__", lambda self: None, raising=False)
+    s = sk.HomeSkill()
+    monkeypatch.setattr(sk.HomeSkill, "bus", FakeBus(), raising=False)
+    monkeypatch.setattr(sk, "TIMEOUT", 0.1)
+    s.speak_dialog = MagicMock()
+    s.speak = MagicMock()
+    s.handle_turn_on(msg("lampen"))
+    assert s.speak_dialog.call_args.args[0] == "no_home"
+
+
+def test_alarms_are_said_where_people_talked_last(skill):
+    spoken = []
+    skill.bus.on("speak", lambda m: spoken.append(m))
+    heard = Message("recognizer_loop:utterance", {"utterances": ["hej"]},
+                    {"session": {"session_id": "s1", "site_id": "kids"}, "source": "kids-emkay", "destination": "skills"})
+    skill._remember_device(heard)
+    skill.brand.simulate("leak.detected", "leak")
+    assert said(skill) == [] and len(spoken) == 1
+    assert spoken[0].context["destination"] == "kids-emkay"
+
+
+def test_quiet_devices_skip_the_rest(skill):
+    spoken = []
+    skill.bus.on("speak", lambda m: spoken.append(m))
+    skill.bus.emit(Message("ovos.home.announce.update", {"rules": {"contact.opened": True}}))
+    skill.bus.emit(Message("ovos.home.site.update", {"site_id": "kids", "announce": False}))
+    skill._remember_device(Message("x", {}, {"session": {"session_id": "s1", "site_id": "kids"}, "source": "kids-emkay"}))
+    skill.brand.simulate("contact.opened", "door")
+    assert spoken == []

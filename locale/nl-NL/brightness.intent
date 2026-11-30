@@ -1,0 +1,4 @@
+zet {thing} op {value} (procent|%)
+dim {thing} naar {value} (procent|%)
+zet het licht op {value} (procent|%)
+zet de helderheid van {thing} op {value} (procent|%)

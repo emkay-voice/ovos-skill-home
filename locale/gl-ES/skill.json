@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Casa",
+  "description": "A túa casa coa voz: luces, calefacción, persianas e o que pasa na casa – todas as marcas nunha soa casa, e todo queda na casa. Pregunta cal cando dúas cousas se chaman igual e avisa se hai auga ou fume.",
+  "examples": [
+    "Acende a lámpada de pé",
+    "Apaga a luz",
+    "Pon o salón ao 30 por cento",
+    "Pon a calefacción do dormitorio a 21 graos",
+    "Que temperatura fai na cociña",
+    "Pecha as persianas",
+    "Que luces están acesas"
+  ],
+  "tags": [
+    "casa",
+    "casa intelixente",
+    "luces",
+    "calefacción",
+    "emkay"
+  ]
+}

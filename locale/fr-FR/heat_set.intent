@@ -1,0 +1,4 @@
+mets le chauffage à {value} degrés
+mets le chauffage (de|dans) {thing} à {value} degrés
+règle la température à {value} degrés
+règle {thing} à {value} degrés

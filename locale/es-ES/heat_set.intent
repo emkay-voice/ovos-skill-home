@@ -1,0 +1,3 @@
+pon la (calefacción|temperatura) a {value} grados
+pon la (calefacción|temperatura) de {thing} a {value} grados
+pon {thing} a {value} grados

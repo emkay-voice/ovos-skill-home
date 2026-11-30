@@ -1,0 +1,43 @@
+{
+ "rojo": [
+  0,
+  100
+ ],
+ "naranja": [
+  30,
+  100
+ ],
+ "amarillo": [
+  55,
+  100
+ ],
+ "verde": [
+  120,
+  100
+ ],
+ "turquesa": [
+  175,
+  100
+ ],
+ "azul": [
+  230,
+  100
+ ],
+ "morado": [
+  275,
+  100
+ ],
+ "violeta": [
+  275,
+  100
+ ],
+ "rosa": [
+  320,
+  60
+ ],
+ "blanco cálido": "warm",
+ "cálido": "warm",
+ "blanco frío": "cold",
+ "frío": "cold",
+ "blanco": "white"
+}

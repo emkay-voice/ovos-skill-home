@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Home",
+  "description": "Your home by voice: lights, heat, blinds and what's happening in the house – every brand in one home, all in the house. Says which one when two things share a name, and tells you when there's water or smoke.",
+  "examples": [
+    "Turn on the floor lamp",
+    "Turn off the light",
+    "Dim the living room to 30 percent",
+    "Set the heat in the bedroom to 21 degrees",
+    "What is the temperature in the kitchen",
+    "Close the blinds",
+    "Which lights are on"
+  ],
+  "tags": [
+    "home",
+    "smart home",
+    "lights",
+    "heating",
+    "emkay"
+  ]
+}
