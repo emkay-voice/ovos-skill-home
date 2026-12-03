@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -36,6 +37,12 @@ ASSIST_TIMEOUT = 10.0
 STEP = 25
 HEAT_STEP = 1.0
 LOCALE = Path(__file__).resolve().parent / "locale"
+#: when the home is borrowed from another device (ovos-PHAL-plugin-peers) and
+#: that device can't help, peers answers for it: which dialog says so
+PEER_ERRORS = {"peer_unavailable": "peer_unavailable", "peer_timeout": "peer_timeout",
+               "not_allowed": "not_allowed"}
+#: one turn: what was said about a device isn't said again within this (s)
+SAID_JUST_NOW = 5.0
 
 _NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
 
@@ -66,6 +73,8 @@ def locale_file(lang: str, name: str) -> Optional[Path]:
 
 
 class HomeSkill(OVOSSkill):
+    #: what was last said about a device the home is borrowed from, and when
+    _peer_said = (None, -1e9)
 
     def initialize(self):
         #: the last utterance from each OVOS device, to answer it there later
@@ -79,7 +88,26 @@ class HomeSkill(OVOSSkill):
              timeout: float = TIMEOUT) -> Optional[dict]:
         msg = (message.forward(msg_type, data) if message else Message(msg_type, data))
         reply = self.bus.wait_for_response(msg, timeout=timeout)
-        return reply.data if reply else None
+        answer = reply.data if reply else None
+        error = (answer or {}).get("error")
+        if isinstance(error, dict) and error.get("code") in PEER_ERRORS:
+            # the home is borrowed from another device (ovos-PHAL-plugin-peers),
+            # and that device didn't answer or doesn't allow it: say which
+            self._peer_trouble(error)
+            return None
+        return answer
+
+    def _peer_trouble(self, error: dict) -> None:
+        now = time.monotonic()
+        said = (error.get("code"), error.get("peer"))
+        if said != self._peer_said[0] or now - self._peer_said[1] > SAID_JUST_NOW:
+            self.speak_dialog(PEER_ERRORS[error["code"]], {"peer": error.get("peer") or ""})
+        self._peer_said = (said, now)
+
+    def _no_home(self) -> None:
+        """The home didn't answer - unless it was just said which device didn't."""
+        if time.monotonic() - self._peer_said[1] > SAID_JUST_NOW:
+            self.speak_dialog("no_home")
 
     def _site(self, message: Message) -> Optional[str]:
         try:
@@ -215,7 +243,7 @@ class HomeSkill(OVOSSkill):
         text = message.data.get("thing", "") or ""
         found = self._find(message, text, kind)
         if found is None:
-            self.speak_dialog("no_home")
+            self._no_home()
             return None
         if found.get("asked"):
             return None
@@ -237,7 +265,7 @@ class HomeSkill(OVOSSkill):
 
     def _report(self, message: Message, result: Optional[dict], dialog: str, data: dict) -> None:
         if result is None:
-            self.speak_dialog("no_home")
+            self._no_home()
         elif result.get("ok"):
             self.speak_dialog(dialog, data)
         elif any(r.get("error") == "not_supported" for r in result.get("results", [])):
@@ -380,7 +408,7 @@ class HomeSkill(OVOSSkill):
         """The room the OVOS device stands in, for a sentence without a name."""
         found = self._find(message, "", kind)
         if found is None:
-            self.speak_dialog("no_home")
+            self._no_home()
             return None
         if not found or found.get("asked"):
             if not found and not self._assist(message):
@@ -400,7 +428,7 @@ class HomeSkill(OVOSSkill):
         text = message.data.get("thing") or ""
         found = self._find(message, text, "sensor") if text else self._find(message, "", "sensor")
         if found is None:
-            return self.speak_dialog("no_home")
+            return self._no_home()
         if found.get("asked"):
             return
         if not found:
@@ -470,7 +498,7 @@ class HomeSkill(OVOSSkill):
     def handle_which_on(self, message):
         home = self._ask("ovos.home.get", {}, message)
         if home is None:
-            return self.speak_dialog("no_home")
+            return self._no_home()
         rooms = {r["id"]: r["name"] for r in home.get("rooms", [])}
         on = [d for d in home.get("devices", []) if d["kind"] == "light" and d["state"].get("on")]
         if not on:

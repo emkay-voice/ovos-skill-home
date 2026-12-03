@@ -37,6 +37,8 @@ The skill is the voice for [ovos-PHAL-plugin-home](https://github.com/emkay-voic
 
 **Home Assistant isn't in the way.** When the device is linked to Home Assistant ([ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin)) and the home doesn't know what you asked for – "turn on the TV" – the sentence goes to Home Assistant's Assist, so nothing is lost by having both. With [ovos-home-plugin-homeassistant](https://github.com/emkay-voice/ovos-home-plugin-homeassistant) your Home Assistant is part of the home anyway, with the same login.
 
+**The home can live on another device.** An Emkay in a browser can't reach the IKEA hub itself, but it can borrow the home from a device that can – a Pi by the router, Emkay Home – with [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers). The skill doesn't notice, except when that device can't help: then it says which one – *"The Pi by the router isn't answering – it's the one that handles the home"* – or that this device may only ask, not change anything.
+
 It speaks every language Emkay does: English, Danish, German, Spanish, French, Italian, Dutch, Portuguese (Portugal and Brazil), Catalan, Basque and Galician. The Basque and Galician sentences would welcome a native speaker's review.
 
 ## Install

@@ -189,3 +189,40 @@ def test_quiet_devices_skip_the_rest(skill):
     skill._remember_device(Message("x", {}, {"session": {"session_id": "s1", "site_id": "kids"}, "source": "kids-emkay"}))
     skill.brand.simulate("contact.opened", "door")
     assert spoken == []
+
+
+#: what peers answers for the device the home is borrowed from
+PEER = {"code": "peer_unavailable"}
+
+
+@pytest.fixture
+def borrowed(monkeypatch):
+    """The home borrowed from another device through ovos-PHAL-plugin-peers,
+    which answers for it when it can't: here, the Pi by the router is away."""
+    bus = FakeBus()
+    for t in ("ovos.home.find", "ovos.home.get", "ovos.home.set", "ovos.home.room.get", "ovos.home.device.get"):
+        bus.on(t, lambda m: bus.emit(m.response({"ok": False, "error": {
+            "code": PEER["code"], "message": "…", "peer": "Pi by the router"}})))
+    PEER["code"] = "peer_unavailable"
+    monkeypatch.setattr(sk.OVOSSkill, "__init__", lambda self, *a, **k: None)
+    monkeypatch.setattr(sk.OVOSSkill, "__del__", lambda self: None, raising=False)
+    s = sk.HomeSkill()
+    monkeypatch.setattr(sk.HomeSkill, "bus", bus, raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "lang", "da-DK", raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "dialog_renderer", None, raising=False)
+    s.speak_dialog = MagicMock()
+    s.speak = MagicMock()
+    s.get_response = MagicMock(return_value=None)
+    s.heard = {}
+    return s
+
+
+def test_says_which_device_isnt_answering(borrowed):
+    borrowed.handle_turn_on(msg("standerlampen"))
+    assert said(borrowed) == [("peer_unavailable", {"peer": "Pi by the router"})]
+
+
+def test_says_what_this_device_may_not(borrowed):
+    PEER["code"] = "not_allowed"
+    borrowed.handle_turn_off(msg("lyset"))
+    assert said(borrowed) == [("not_allowed", {"peer": "Pi by the router"})]

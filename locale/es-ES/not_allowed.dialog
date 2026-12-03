@@ -1,0 +1,3 @@
+Este dispositivo solo puede preguntar por la casa, no cambiar nada. Lo decide {peer}.
+{peer} no deja que este dispositivo haga eso.
+No puedo hacerlo desde aquí: {peer} decide lo que puede hacer este dispositivo.
