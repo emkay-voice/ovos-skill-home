@@ -226,3 +226,21 @@ def test_says_what_this_device_may_not(borrowed):
     PEER["code"] = "not_allowed"
     borrowed.handle_turn_off(msg("lyset"))
     assert said(borrowed) == [("not_allowed", {"peer": "Pi by the router"})]
+
+
+def test_an_emkay_with_no_home_goes_straight_to_home_assistant(monkeypatch):
+    """No home here and none borrowed: the sentence goes to Home Assistant's
+    Assist at once, not after waiting for a home that isn't there."""
+    bus = FakeBus()
+    bus.on("ovos.assist.process", lambda m: bus.emit(m.response({"speech": "Slukket lyset i stuen"})))
+    monkeypatch.setattr(sk.OVOSSkill, "__init__", lambda self, *a, **k: None)
+    monkeypatch.setattr(sk.OVOSSkill, "__del__", lambda self: None, raising=False)
+    s = sk.HomeSkill()
+    monkeypatch.setattr(sk.HomeSkill, "bus", bus, raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "lang", "da-DK", raising=False)
+    s.speak_dialog, s.speak = MagicMock(), MagicMock()
+    t = time.monotonic()
+    s.handle_turn_off(msg("lyset i stuen"))
+    assert time.monotonic() - t < 2
+    s.speak.assert_called_once_with("Slukket lyset i stuen")
+    assert said(s) == []

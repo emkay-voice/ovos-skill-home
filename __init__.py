@@ -43,6 +43,10 @@ PEER_ERRORS = {"peer_unavailable": "peer_unavailable", "peer_timeout": "peer_tim
                "not_allowed": "not_allowed"}
 #: one turn: what was said about a device isn't said again within this (s)
 SAID_JUST_NOW = 5.0
+#: is there a home at all? A local one, or one borrowed through peers, answers
+#: within this (s); the answer is remembered for HOME_SEEN_FOR (s)
+HOME_PROBE = 0.8
+HOME_SEEN_FOR = 30.0
 
 _NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
 
@@ -75,6 +79,8 @@ def locale_file(lang: str, name: str) -> Optional[Path]:
 class HomeSkill(OVOSSkill):
     #: what was last said about a device the home is borrowed from, and when
     _peer_said = (None, -1e9)
+    #: (is there a home, when that was found out)
+    _home_seen = (False, -1e9)
 
     def initialize(self):
         #: the last utterance from each OVOS device, to answer it there later
@@ -237,10 +243,28 @@ class HomeSkill(OVOSSkill):
         self.speak(reply["speech"])
         return True
 
+    def _home_here(self, message: Message) -> bool:
+        """Is there a home to ask - here, or borrowed from another device? An
+        Emkay on its own has none: then the sentence goes to Home Assistant
+        at once (when linked), without waiting for a home that isn't there."""
+        seen, when = self._home_seen
+        if time.monotonic() - when < HOME_SEEN_FOR:
+            return seen
+        msg = message.forward("ovos.home.get", {}) if message else Message("ovos.home.get", {})
+        reply = self.bus.wait_for_response(msg, timeout=HOME_PROBE)
+        # peers answers for a lender that is away: that is a home, just not now
+        seen = reply is not None
+        self._home_seen = (seen, time.monotonic())
+        return seen
+
     def _resolve(self, message: Message, kind: Optional[str] = None,
                  fallback_kind: Optional[str] = "light") -> Optional[dict]:
         """The thing the sentence is about, or None when something was said already."""
         text = message.data.get("thing", "") or ""
+        if not self._home_here(message):
+            if not self._assist(message):
+                self._no_home()
+            return None
         found = self._find(message, text, kind)
         if found is None:
             self._no_home()
