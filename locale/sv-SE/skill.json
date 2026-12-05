@@ -1,0 +1,27 @@
+{
+  "skill_id": "ovos-skill-home.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-home",
+  "package_name": "ovos-skill-home",
+  "pip_spec": "ovos-skill-home",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png",
+  "name": "Hemmet",
+  "description": "Ditt hem med rösten: ljus, värme, gardiner och vad som händer i huset – alla märken i ett hem, och allt stannar i huset. Frågar vilken när två saker heter likadant, och säger till när det är vatten eller rök.",
+  "examples": [
+    "Tänd golvlampan",
+    "Släck ljuset",
+    "Dämpa vardagsrummet till 30 procent",
+    "Sätt värmen i sovrummet till 21 grader",
+    "Vad är temperaturen i köket",
+    "Stäng rullgardinerna",
+    "Vilka lampor är tända"
+  ],
+  "tags": [
+    "hem",
+    "smart home",
+    "ljus",
+    "värme",
+    "emkay"
+  ]
+}
