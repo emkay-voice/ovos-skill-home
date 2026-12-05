@@ -14,7 +14,8 @@ LANGS = sorted(p.name for p in ROOT.iterdir())
 INTENTS = sorted(p.stem for p in (ROOT / "en-US").glob("*.intent"))
 DIALOGS = sorted(p.stem for p in (ROOT / "en-US").glob("*.dialog"))
 FILL = {"thing": "kitchen lamp", "value": "40", "color": "blue"}
-FILL_LANG = {"da-DK": {"thing": "køkkenlampen", "color": "blå"}}
+FILL_LANG = {"da-DK": {"thing": "køkkenlampen", "color": "blå"},
+             "sv-SE": {"thing": "kökslampan", "color": "blå"}, "nb-NO": {"thing": "kjøkkenlampen", "color": "blå"}}
 #: a sentence one intent catches that the handler hands on: "dim the kitchen to 40 percent"
 HANDED_ON = {"brightness": {"dimmer", "brighter"}, "colder": {"dimmer"}, "warmer": {"brighter"}}
 EXAMPLES = ["turn_on", "turn_off", "brightness", "heat_set", "temperature", "close", "which_on"]
@@ -39,7 +40,7 @@ def fill(template, lang):
 
 def test_all_emkay_languages():
     assert LANGS == ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES",
-                     "it-IT", "nl-NL", "pt-BR", "pt-PT"]
+                     "it-IT", "nb-NO", "nl-NL", "pt-BR", "pt-PT", "sv-SE"]
 
 
 @pytest.mark.parametrize("lang", LANGS)

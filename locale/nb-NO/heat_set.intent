@@ -1,0 +1,4 @@
+sett (varmen|temperaturen) til {value} grader
+sett (varmen|temperaturen) (i|på) {thing} til {value} grader
+sett {thing} til {value} grader
+varm opp {thing} til {value} grader

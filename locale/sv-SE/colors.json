@@ -1,0 +1,62 @@
+{
+ "röd": [
+  0,
+  100
+ ],
+ "rött": [
+  0,
+  100
+ ],
+ "orange": [
+  30,
+  100
+ ],
+ "gul": [
+  55,
+  100
+ ],
+ "gult": [
+  55,
+  100
+ ],
+ "grön": [
+  120,
+  100
+ ],
+ "grönt": [
+  120,
+  100
+ ],
+ "turkos": [
+  175,
+  100
+ ],
+ "blå": [
+  230,
+  100
+ ],
+ "blått": [
+  230,
+  100
+ ],
+ "lila": [
+  275,
+  100
+ ],
+ "rosa": [
+  320,
+  60
+ ],
+ "ljusrosa": [
+  330,
+  40
+ ],
+ "varmvit": "warm",
+ "varmt": "warm",
+ "varm": "warm",
+ "kallvit": "cold",
+ "kallt": "cold",
+ "kall": "cold",
+ "vit": "white",
+ "vitt": "white"
+}
