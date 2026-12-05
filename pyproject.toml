@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-skill-home"
-version = "0.1.0a3"
+version = "0.1.0"
 description = "OVOS skill: your home by voice - lights, heat, blinds and what's happening in the house, every brand in one home through ovos-PHAL-plugin-home, all in the house. Made for Emkay."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -22,7 +22,7 @@ classifiers = [
 dependencies = [
     "ovos-workshop>=0.0.15,<10.0.0",
     "ovos-number-parser",
-    "ovos-PHAL-plugin-home>=0.1.0a2",
+    "ovos-PHAL-plugin-home>=0.1.0",
 ]
 
 [project.optional-dependencies]
