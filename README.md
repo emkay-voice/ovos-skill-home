@@ -1,4 +1,4 @@
-# <img src='res/icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> Home
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-home/main/res/icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> Home
 
 Your home by voice: lights, heat, blinds and what's happening in the house – every brand in one home, and everything stays in the house.
 
