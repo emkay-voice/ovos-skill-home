@@ -1,0 +1,32 @@
+{"utterance": "mais luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "aumenta a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "ilumina mais", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "Coloca a sala em 30 por cento", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brightness.intent", "machine_generated": true}
+{"utterance": "fecha as persianas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "fecha as cortinas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "desce as persianas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "abaixa o aquecimento", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "está muito quente aqui", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "deixa mais fresco", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "menos luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "diminui a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "baixa a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "Coloca o aquecimento no quarto em 21 graus", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "heat_set.intent", "machine_generated": true}
+{"utterance": "abre as persianas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "abre as cortinas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "sobe as persianas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "que temperatura está aqui", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "quantos graus estão aqui", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "que temperatura está lá dentro", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "apaga a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "apaga as luzes", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "desliga a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "acende a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "acende as luzes", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "liga a luz", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "sobe o aquecimento", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "está frio aqui", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "faz mais calor", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "quais luzes estão acesas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "quais lâmpadas estão acesas", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "tem alguma luz acesa", "lang": "pt-BR", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}

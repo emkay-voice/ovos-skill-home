@@ -1,0 +1,31 @@
+{"utterance": "skru opp lyset", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "mer lys", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "gjør det lysere", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "lukk gardinen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "lukk gardinene", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "lukk rullegardinen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "skru ned varmen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "gjør det kaldere", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "det er for varmt her inne", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "skru ned lyset", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "demp lyset", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "mindre lys", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "Sett varmen på soverommet til 21 grader", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "heat_set.intent", "machine_generated": true}
+{"utterance": "åpne gardinen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "åpne gardinene", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "åpne rullegardinen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "hva er temperaturen her inne", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "hvor varmt er det her inne", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "hvor kaldt er det her inne", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "slukk lyset", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "slukk lampen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "slukk lampene", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "tenn lyset", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "tenn lampen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "tenn lampene", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "skru opp varmen", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "gjør det varmere", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "det er kaldt her inne", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "hvilke lamper er på", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "hvor er det lys på", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "er noen lamper på", "lang": "nb-NO", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}

@@ -1,0 +1,30 @@
+{"utterance": "meer licht", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "zet het licht hoger", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "maak het lichter", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brighter.intent", "machine_generated": true}
+{"utterance": "Zet de woonkamer op 30 procent", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "brightness.intent", "machine_generated": true}
+{"utterance": "sluit de rolluiken", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "sluit de gordijnen", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "sluit de zonwering", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "close.intent", "machine_generated": true}
+{"utterance": "zet de verwarming lager", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "maak het koeler", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "het is te warm hier", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "colder.intent", "machine_generated": true}
+{"utterance": "minder licht", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "dim het licht", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "maak het donkerder", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "dimmer.intent", "machine_generated": true}
+{"utterance": "Zet de verwarming in de slaapkamer op 21 graden", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "heat_set.intent", "machine_generated": true}
+{"utterance": "open de rolluiken", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "open de gordijnen", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "open de zonwering", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "open.intent", "machine_generated": true}
+{"utterance": "wat is de temperatuur hier", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "hoe warm is het hier", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "hoe koud is het hier", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "temperature.intent", "machine_generated": true}
+{"utterance": "doe het licht uit", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "licht uit", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent", "machine_generated": true}
+{"utterance": "doe het licht aan", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "licht aan", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent", "machine_generated": true}
+{"utterance": "zet de verwarming hoger", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "maak het warmer", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "het is koud hier", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "warmer.intent", "machine_generated": true}
+{"utterance": "welke lampen staan aan", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "welke lichten zijn aan", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "brandt er ergens licht", "lang": "nl-NL", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
