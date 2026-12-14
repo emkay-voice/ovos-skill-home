@@ -41,6 +41,10 @@ The skill is the voice for [ovos-PHAL-plugin-home](https://github.com/emkay-voic
 
 It speaks every language Emkay does: English, Danish, German, Spanish, French, Italian, Dutch, Portuguese (Portugal and Brazil), Catalan, Basque and Galician. The Basque and Galician sentences would welcome a native speaker's review.
 
+## Said for later
+
+With [ovos-skill-when](https://github.com/emkay-voice/ovos-skill-when), anything above can be said for later – *"turn on the heat in the car in an hour"*, *"set the living room to 21 degrees every weekday at 6:30"*. The command is prepared when it is said: the thing is found now, *"the ceiling lamp or the floor lamp?"* is asked now, and *"I can't find the car"* is said now – not at 6:30. Nothing changes in the house until the time comes. A thing only Home Assistant knows (through the link) goes to Home Assistant at the time.
+
 ## Install
 
 ```bash
