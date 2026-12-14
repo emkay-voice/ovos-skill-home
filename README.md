@@ -58,7 +58,7 @@ The home is also something to say *when* about – rules for the small everyday 
 | a light or plug turns on or off | it is on / off |
 | a temperature goes below or above a number | it is below / above a number |
 
-A room means its devices (*"the light in the kitchen is off"*: all of them are). A temperature fires once when it crosses the line, and again only after it has been back on the other side by half a degree – not every minute while it stays cold. The words are each language's [`when_source.json`](locale/en-US/when_source.json), made by `tools/when_texts.py`.
+A room means its devices (*"the light in the kitchen is off"*: all of them are). A temperature fires once when it crosses the line, and again only after it has been back on the other side by half a degree – not every minute while it stays cold. The words are each language's [`when_source.json`](locale/en-US/when_source.json), made by `tools/when_texts.py`; its `examples` are what Emkay says when asked *"what can you keep an eye on?"*.
 
 ## Install
 

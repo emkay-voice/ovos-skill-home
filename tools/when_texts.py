@@ -263,6 +263,26 @@ TEXTS["en-US"]["conditions"]["is_closed"].insert(0, "{thing} is closed")
 TEXTS["en-US"]["conditions"]["is_on"].append("{thing} is turned on")
 TEXTS["en-US"]["conditions"]["is_off"].append("{thing} is turned off")
 
+# what "what can you keep an eye on?" says for the home (ovos.when.sources.describe)
+EXAMPLES = {
+    "en-US": ["when the front door opens", "when it gets colder than 18 degrees in the living room"],
+    "da-DK": ["når hoveddøren åbner", "når det bliver koldere end 18 grader i stuen"],
+    "sv-SE": ["när ytterdörren öppnas", "när det blir kallare än 18 grader i vardagsrummet"],
+    "nb-NO": ["når inngangsdøren åpnes", "når det blir kaldere enn 18 grader i stua"],
+    "de-DE": ["wenn die Haustür geöffnet wird", "wenn es im Wohnzimmer kälter als 18 Grad wird"],
+    "nl-NL": ["als de voordeur opengaat", "als het kouder dan 18 graden wordt in de woonkamer"],
+    "fr-FR": ["quand la porte d'entrée s'ouvre", "quand il fait moins de 18 degrés dans le salon"],
+    "es-ES": ["cuando se abre la puerta de entrada", "cuando hace menos de 18 grados en el salón"],
+    "ca-ES": ["quan s'obre la porta d'entrada", "quan fa menys de 18 graus a la sala"],
+    "gl-ES": ["cando se abre a porta da entrada", "cando fai menos de 18 graos na sala"],
+    "pt-PT": ["quando a porta da entrada abre", "quando fica mais frio do que 18 graus na sala"],
+    "pt-BR": ["quando a porta da frente abre", "quando fica mais frio que 18 graus na sala"],
+    "it-IT": ["quando si apre la porta d'ingresso", "quando fa meno di 18 gradi in soggiorno"],
+    "eu-ES": ["sarrerako atea irekitzen denean", "egongelan 18 gradu baino gutxiago dagoenean"],
+}
+for _lang, _examples in EXAMPLES.items():
+    TEXTS[_lang]["examples"] = _examples
+
 if __name__ == "__main__":
     for lang, texts in TEXTS.items():
         f = ROOT / lang / "when_source.json"

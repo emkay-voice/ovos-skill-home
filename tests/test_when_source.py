@@ -128,3 +128,13 @@ def test_conditions_are_checked_now(skill):
     assert check(skill, cond) is False
     warm = condition(skill, "der er over 15 grader i stuen")[0]["condition"]
     assert warm["kind"] == "above" and check(skill, warm) is True
+
+
+def test_the_home_introduces_itself(skill):
+    out = []
+    skill.bus.on("ovos.when.sources.describe.response", lambda m: out.append(m.data))
+    skill.handle_when_describe(Message("ovos.when.sources.describe", {"token": "d", "lang": "da-DK"}))
+    assert out == [{"token": "d", "source": "home",
+                    "examples": ["når hoveddøren åbner", "når det bliver koldere end 18 grader i stuen"]}]
+    for lang in ("en-US", "de-DE", "eu-ES"):
+        assert len(ws.phrases(lang)["examples"]) == 2

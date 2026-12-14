@@ -69,5 +69,9 @@
       "hace más de {n} grados en {thing}",
       "la temperatura en {thing} está por encima de {n} grados"
     ]
-  }
+  },
+  "examples": [
+    "cuando se abre la puerta de entrada",
+    "cuando hace menos de 18 grados en el salón"
+  ]
 }

@@ -70,5 +70,9 @@
       "het boven {n} graden is in {thing}",
       "de temperatuur in {thing} boven {n} graden is"
     ]
-  }
+  },
+  "examples": [
+    "als de voordeur opengaat",
+    "als het kouder dan 18 graden wordt in de woonkamer"
+  ]
 }

@@ -82,5 +82,9 @@
       "the temperature in {thing} is above {n} degrees",
       "{thing} is above {n} degrees"
     ]
-  }
+  },
+  "examples": [
+    "when the front door opens",
+    "when it gets colder than 18 degrees in the living room"
+  ]
 }
