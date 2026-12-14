@@ -120,7 +120,8 @@ class HomeSkill(OVOSSkill):
                                   ("condition.parse", self.handle_when_condition),
                                   ("watch", self.handle_when_watch),
                                   ("unwatch", self.handle_when_unwatch),
-                                  ("condition.check", self.handle_when_check)):
+                                  ("condition.check", self.handle_when_check),
+                                  ("sources.describe", self.handle_when_describe)):
             self.add_event("ovos.when." + msg_type, handler)
         self.add_event("ovos.home.changed", self.handle_home_changed)
         self.bus.emit(Message("ovos.when.source.ready", {"source": when_source.SOURCE}))
@@ -712,6 +713,13 @@ class HomeSkill(OVOSSkill):
         self.bus.emit(message.reply("ovos.when.condition.parse.response", {
             "token": message.data.get("token"), "text": text, "source": when_source.SOURCE,
             "condition": {"kind": what, "value": value, "devices": ids}, "describe": text}))
+
+    def handle_when_describe(self, message: Message):
+        """'What can you keep an eye on?' – a few examples in the user's language."""
+        examples = when_source.phrases(message.data.get("lang") or self.lang).get("examples") or []
+        if examples:
+            self.bus.emit(message.reply("ovos.when.sources.describe.response", {
+                "token": message.data.get("token"), "source": when_source.SOURCE, "examples": examples}))
 
     def _state_of(self, device_id: str) -> dict:
         dev = (self._ask("ovos.home.device.get", {"id": device_id}) or {}).get("device") or {}

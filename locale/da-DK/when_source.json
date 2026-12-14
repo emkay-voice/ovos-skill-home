@@ -88,5 +88,9 @@
       "temperaturen i {thing} er over {n} grader",
       "{thing} er over {n} grader"
     ]
-  }
+  },
+  "examples": [
+    "når hoveddøren åbner",
+    "når det bliver koldere end 18 grader i stuen"
+  ]
 }
