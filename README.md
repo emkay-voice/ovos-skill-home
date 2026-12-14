@@ -45,6 +45,21 @@ It speaks every language Emkay does: English, Danish, German, Spanish, French, I
 
 With [ovos-skill-when](https://github.com/emkay-voice/ovos-skill-when), anything above can be said for later – *"turn on the heat in the car in an hour"*, *"set the living room to 21 degrees every weekday at 6:30"*. The command is prepared when it is said: the thing is found now, *"the ceiling lamp or the floor lamp?"* is asked now, and *"I can't find the car"* is said now – not at 6:30. Nothing changes in the house until the time comes. A thing only Home Assistant knows (through the link) goes to Home Assistant at the time.
 
+The home is also something to say *when* about – rules for the small everyday things:
+
+- *"when the front door opens and it's after 6 pm, turn on the light in the hallway"*
+- *"when there is motion in the hallway at night, turn on the strip at 10 percent"*
+- *"when it gets colder than 18 degrees in the living room, tell me"*
+- *"when the floor lamp turns on and the ceiling lamp is off, …"*
+
+| Trigger | Condition |
+| --- | --- |
+| a door or window opens or closes, motion, a button pressed | it is open / closed |
+| a light or plug turns on or off | it is on / off |
+| a temperature goes below or above a number | it is below / above a number |
+
+A room means its devices (*"the light in the kitchen is off"*: all of them are). A temperature fires once when it crosses the line, and again only after it has been back on the other side by half a degree – not every minute while it stays cold. The words are each language's [`when_source.json`](locale/en-US/when_source.json), made by `tools/when_texts.py`.
+
 ## Install
 
 ```bash

@@ -1,0 +1,73 @@
+{
+  "triggers": {
+    "opens": [
+      "{thing} si apre",
+      "si apre {thing}",
+      "qualcuno apre {thing}"
+    ],
+    "closes": [
+      "{thing} si chiude",
+      "si chiude {thing}",
+      "qualcuno chiude {thing}"
+    ],
+    "motion": [
+      "c'è movimento in {thing}",
+      "qualcuno si muove in {thing}",
+      "qualcuno entra in {thing}"
+    ],
+    "pressed": [
+      "viene premuto {thing}",
+      "qualcuno preme {thing}"
+    ],
+    "on": [
+      "{thing} si accende",
+      "si accende {thing}",
+      "qualcuno accende {thing}"
+    ],
+    "off": [
+      "{thing} si spegne",
+      "si spegne {thing}",
+      "qualcuno spegne {thing}"
+    ],
+    "below": [
+      "la temperatura in {thing} scende sotto {n} gradi",
+      "fa meno di {n} gradi in {thing}",
+      "{thing} scende sotto {n} gradi"
+    ],
+    "above": [
+      "la temperatura in {thing} sale sopra {n} gradi",
+      "fa più di {n} gradi in {thing}",
+      "{thing} sale sopra {n} gradi"
+    ]
+  },
+  "conditions": {
+    "is_on": [
+      "{thing} è accesa",
+      "{thing} è acceso"
+    ],
+    "is_off": [
+      "{thing} è spenta",
+      "{thing} è spento",
+      "{thing} non è accesa",
+      "{thing} non è acceso"
+    ],
+    "is_open": [
+      "{thing} è aperta",
+      "{thing} è aperto",
+      "{thing} non è chiusa"
+    ],
+    "is_closed": [
+      "{thing} è chiusa",
+      "{thing} è chiuso",
+      "{thing} non è aperta"
+    ],
+    "below": [
+      "ci sono meno di {n} gradi in {thing}",
+      "la temperatura in {thing} è sotto {n} gradi"
+    ],
+    "above": [
+      "ci sono più di {n} gradi in {thing}",
+      "la temperatura in {thing} è sopra {n} gradi"
+    ]
+  }
+}

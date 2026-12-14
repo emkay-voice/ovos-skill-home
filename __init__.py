@@ -20,6 +20,10 @@ Said for later ("turn on the heat in the car in an hour", ovos-skill-when),
 the command is prepared when it is said: the handler runs dry – the thing is
 found now, "which one?" is asked now, "I can't find it" is said now – and
 the ``ovos.home.set`` it would have sent is what gets sent at the time.
+
+It is also the source for rules about the home: "when the front door opens,
+…", "when the temperature in the living room goes below 18 degrees, …",
+"… and the light is off" (when_source.py).
 """
 from __future__ import annotations
 
@@ -33,6 +37,8 @@ from ovos_bus_client.message import Message
 from ovos_bus_client.session import SessionManager
 from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
+
+from . import when_source
 
 #: how long to wait for the home's answer
 TIMEOUT = 3.0
@@ -107,6 +113,17 @@ class HomeSkill(OVOSSkill):
         self.add_event("recognizer_loop:utterance", self._remember_device)
         self.add_event("ovos.home.event", self.handle_home_event)
         self.add_event("ovos.when.prepare", self.handle_when_prepare)
+        # a source for rules said to ovos-skill-when
+        self.watched: dict[str, dict] = {}
+        self._states: dict[str, dict] = {}
+        for msg_type, handler in (("trigger.parse", self.handle_when_trigger),
+                                  ("condition.parse", self.handle_when_condition),
+                                  ("watch", self.handle_when_watch),
+                                  ("unwatch", self.handle_when_unwatch),
+                                  ("condition.check", self.handle_when_check)):
+            self.add_event("ovos.when." + msg_type, handler)
+        self.add_event("ovos.home.changed", self.handle_home_changed)
+        self.bus.emit(Message("ovos.when.source.ready", {"source": when_source.SOURCE}))
 
     # ---- talking to the home ------------------------------------------------
 
@@ -610,6 +627,7 @@ class HomeSkill(OVOSSkill):
 
     def handle_home_event(self, message: Message):
         ev = message.data
+        self._when_event(ev)
         if not ev.get("announce"):
             return
         dialog = "event." + ev.get("type", "")
@@ -629,3 +647,132 @@ class HomeSkill(OVOSSkill):
             # answered where that OVOS device heard us last – a satellite too
             utterance = self.dialog_renderer.render(dialog, data) if self.dialog_renderer else dialog
             self.bus.emit(heard.reply("speak", {"utterance": utterance, "lang": self.lang}))
+
+    # ---- a source for rules (ovos-skill-when) ------------------------------------------
+    def _things(self, message: Message, thing: str, kind: Optional[str], need: Optional[str] = None) -> Optional[list]:
+        """The device ids a name means – a device, or the devices of a room that
+        have what is needed ('temperature', 'on', 'open', 'motion'). None when it
+        isn't clear (two candidates) or not found."""
+        found = self._ask("ovos.home.find", {"text": thing, "kind": kind, "site_id": self._site(message)}, message)
+        if not found or not found.get("match"):
+            return None
+        if found.get("type") == "device":
+            return [found["match"]]
+        if found.get("type") != "room":
+            return None
+        room = self._ask("ovos.home.room.get", {"id": found["match"]}, message) or {}
+        devices = room.get("devices", [])
+        if need:
+            devices = [d for d in devices if need in (d.get("state") or {})]
+        return [d["id"] for d in devices] or None
+
+    def _read(self, message: Message, text: str, part: str):
+        """(what, thing ids, number) for a trigger or condition text, or None."""
+        lang = message.data.get("lang") or self.lang
+        found = when_source.read(text, when_source.phrases(lang).get(part, {}))
+        if not found:
+            return None
+        what, thing, n = found
+        # a room means its devices that have what is asked about (events come from any of them)
+        need = {"below": "temperature", "above": "temperature", "on": "on", "off": "on",
+                "is_on": "on", "is_off": "on", "is_open": "open", "is_closed": "open"}.get(what)
+        ids = self._things(message, thing, when_source.KINDS.get(what), need)
+        if not ids:
+            return None
+        value = number(n, lang) if n is not None else None
+        if what in ("below", "above") and value is None:
+            return None
+        return what, ids, value
+
+    def handle_when_trigger(self, message: Message):
+        """'the front door opens', 'there is motion in the hallway', 'the living room goes below 18 degrees'."""
+        for i, text in enumerate(message.data.get("candidates") or []):
+            got = self._read(message, text, "triggers")
+            if got is None:
+                continue
+            what, ids, value = got
+            if what in when_source.EVENTS:
+                trigger = {"kind": "event", "type": when_source.EVENTS[what], "devices": ids}
+            elif what in when_source.STATES:
+                key, want = when_source.STATES[what]
+                trigger = {"kind": "state", "key": key, "value": want, "devices": ids}
+            else:
+                trigger = {"kind": what, "key": "temperature", "value": value, "devices": ids}
+            self.bus.emit(message.reply("ovos.when.trigger.parse.response", {
+                "token": message.data.get("token"), "source": when_source.SOURCE, "index": i,
+                "trigger": trigger, "describe": text}))
+
+    def handle_when_condition(self, message: Message):
+        """'the light is off', 'it is below 18 degrees in the living room'."""
+        text = message.data.get("text") or ""
+        got = self._read(message, text, "conditions")
+        if got is None:
+            return
+        what, ids, value = got
+        self.bus.emit(message.reply("ovos.when.condition.parse.response", {
+            "token": message.data.get("token"), "text": text, "source": when_source.SOURCE,
+            "condition": {"kind": what, "value": value, "devices": ids}, "describe": text}))
+
+    def _state_of(self, device_id: str) -> dict:
+        dev = (self._ask("ovos.home.device.get", {"id": device_id}) or {}).get("device") or {}
+        return dev.get("state") or {}
+
+    def handle_when_watch(self, message: Message):
+        if message.data.get("source") != when_source.SOURCE or not message.data.get("rule_id"):
+            return
+        trigger = dict(message.data.get("trigger") or {})
+        trigger["armed"] = True
+        for device_id in trigger.get("devices", []):
+            if device_id not in self._states:
+                self._states[device_id] = self._state_of(device_id)
+        self.watched[message.data["rule_id"]] = trigger
+
+    def handle_when_unwatch(self, message: Message):
+        if message.data.get("source") == when_source.SOURCE:
+            self.watched.pop(message.data.get("rule_id"), None)
+
+    def handle_when_check(self, message: Message):
+        if message.data.get("source") != when_source.SOURCE:
+            return
+        condition = message.data.get("condition") or {}
+        states = [self._state_of(d) for d in condition.get("devices", [])]
+        self.bus.emit(message.reply("ovos.when.condition.check.response",
+                                    {"token": message.data.get("token"), "ok": when_source.holds(condition, states)}))
+
+    def _fire(self, rule_id: str):
+        self.bus.emit(Message("ovos.when.triggered", {"rule_id": rule_id}))
+
+    def _when_event(self, ev: dict):
+        for rule_id, trigger in list(getattr(self, "watched", {}).items()):
+            if trigger.get("kind") == "event" and trigger["type"] == ev.get("type") \
+                    and ev.get("device") in trigger.get("devices", []):
+                self._fire(rule_id)
+
+    def _value(self, trigger: dict):
+        states = [self._states.get(d, {}) for d in trigger.get("devices", [])]
+        values = [s.get(trigger["key"]) for s in states if s.get(trigger["key"]) is not None]
+        if not values:
+            return None
+        if trigger["kind"] == "state":
+            return any(values) if trigger["value"] else not all(values)
+        return sum(values) / len(values)
+
+    def handle_home_changed(self, message: Message):
+        """A light turned on, a temperature crossing a line – on the change."""
+        changed = message.data.get("devices") or []
+        touched = {c["id"] for c in changed if c.get("id")}
+        watching = {rule_id: t for rule_id, t in self.watched.items()
+                    if t.get("kind") != "event" and touched & set(t.get("devices", []))}
+        before = {rule_id: self._value(t) for rule_id, t in watching.items()}
+        for c in changed:
+            if c.get("id"):
+                self._states.setdefault(c["id"], {}).update(c.get("state") or {})
+        for rule_id, trigger in watching.items():
+            now = self._value(trigger)
+            if trigger["kind"] == "state":
+                if now is True and before[rule_id] is not True:
+                    self._fire(rule_id)
+                continue
+            fires, trigger["armed"] = when_source.crossed(trigger, before[rule_id], now, trigger.get("armed", True))
+            if fires:
+                self._fire(rule_id)

@@ -1,0 +1,92 @@
+{
+  "triggers": {
+    "opens": [
+      "{thing} åbner",
+      "{thing} åbnes",
+      "{thing} bliver åbnet",
+      "nogen åbner {thing}"
+    ],
+    "closes": [
+      "{thing} lukker",
+      "{thing} lukkes",
+      "{thing} bliver lukket",
+      "nogen lukker {thing}"
+    ],
+    "motion": [
+      "der er bevægelse i {thing}",
+      "nogen bevæger sig i {thing}",
+      "{thing} ser bevægelse",
+      "nogen går ind i {thing}",
+      "der kommer nogen i {thing}"
+    ],
+    "pressed": [
+      "der trykkes på {thing}",
+      "nogen trykker på {thing}",
+      "{thing} bliver trykket"
+    ],
+    "on": [
+      "{thing} tændes",
+      "{thing} bliver tændt",
+      "{thing} tænder",
+      "nogen tænder {thing}"
+    ],
+    "off": [
+      "{thing} slukkes",
+      "{thing} bliver slukket",
+      "{thing} slukker",
+      "nogen slukker {thing}"
+    ],
+    "below": [
+      "temperaturen i {thing} kommer under {n} grader",
+      "temperaturen i {thing} falder under {n} grader",
+      "{thing} kommer under {n} grader",
+      "det bliver koldere end {n} grader i {thing}",
+      "der bliver under {n} grader i {thing}",
+      "det kommer under {n} grader i {thing}"
+    ],
+    "above": [
+      "temperaturen i {thing} kommer over {n} grader",
+      "temperaturen i {thing} stiger over {n} grader",
+      "{thing} kommer over {n} grader",
+      "det bliver varmere end {n} grader i {thing}",
+      "der bliver over {n} grader i {thing}",
+      "det kommer over {n} grader i {thing}"
+    ]
+  },
+  "conditions": {
+    "is_on": [
+      "{thing} er tændt",
+      "{thing} er tændte"
+    ],
+    "is_off": [
+      "{thing} er slukket",
+      "{thing} er slukkede",
+      "{thing} ikke er tændt",
+      "{thing} er ikke tændt"
+    ],
+    "is_open": [
+      "{thing} er åben",
+      "{thing} står åben",
+      "{thing} ikke er lukket",
+      "{thing} er ikke lukket"
+    ],
+    "is_closed": [
+      "{thing} er lukket",
+      "{thing} ikke er åben",
+      "{thing} er ikke åben",
+      "{thing} ikke står åben"
+    ],
+    "below": [
+      "der er under {n} grader i {thing}",
+      "det er koldere end {n} grader i {thing}",
+      "temperaturen i {thing} er under {n} grader",
+      "{thing} er under {n} grader"
+    ],
+    "above": [
+      "der er over {n} grader i {thing}",
+      "det er varmere end {n} grader i {thing}",
+      "temperaturen i {thing} er over {n} grader",
+      "{thing} er over {n} grader"
+    ]
+  }
+}

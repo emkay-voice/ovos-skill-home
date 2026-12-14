@@ -1,0 +1,86 @@
+{
+  "triggers": {
+    "opens": [
+      "{thing} opens",
+      "{thing} is opened",
+      "someone opens {thing}"
+    ],
+    "closes": [
+      "{thing} closes",
+      "{thing} is closed",
+      "someone closes {thing}"
+    ],
+    "motion": [
+      "there is motion in {thing}",
+      "someone moves in {thing}",
+      "{thing} sees motion",
+      "{thing} detects motion",
+      "someone walks into {thing}"
+    ],
+    "pressed": [
+      "{thing} is pressed",
+      "someone presses {thing}"
+    ],
+    "on": [
+      "{thing} turns on",
+      "{thing} is turned on",
+      "{thing} comes on"
+    ],
+    "off": [
+      "{thing} turns off",
+      "{thing} is turned off",
+      "{thing} goes off"
+    ],
+    "below": [
+      "the temperature in {thing} goes below {n} degrees",
+      "the temperature in {thing} drops below {n} degrees",
+      "{thing} goes below {n} degrees",
+      "it gets colder than {n} degrees in {thing}",
+      "it goes below {n} degrees in {thing}"
+    ],
+    "above": [
+      "the temperature in {thing} goes above {n} degrees",
+      "the temperature in {thing} rises above {n} degrees",
+      "{thing} goes above {n} degrees",
+      "it gets warmer than {n} degrees in {thing}",
+      "it goes above {n} degrees in {thing}"
+    ]
+  },
+  "conditions": {
+    "is_on": [
+      "{thing} is on",
+      "{thing} is turned on"
+    ],
+    "is_off": [
+      "{thing} is off",
+      "{thing} is not on",
+      "{thing} isn't on",
+      "{thing} is turned off"
+    ],
+    "is_open": [
+      "{thing} is open",
+      "{thing} is not closed",
+      "{thing} isn't closed"
+    ],
+    "is_closed": [
+      "{thing} is closed",
+      "{thing} is shut",
+      "{thing} is not open",
+      "{thing} isn't open"
+    ],
+    "below": [
+      "it is below {n} degrees in {thing}",
+      "it's below {n} degrees in {thing}",
+      "it is colder than {n} degrees in {thing}",
+      "the temperature in {thing} is below {n} degrees",
+      "{thing} is below {n} degrees"
+    ],
+    "above": [
+      "it is above {n} degrees in {thing}",
+      "it's above {n} degrees in {thing}",
+      "it is warmer than {n} degrees in {thing}",
+      "the temperature in {thing} is above {n} degrees",
+      "{thing} is above {n} degrees"
+    ]
+  }
+}

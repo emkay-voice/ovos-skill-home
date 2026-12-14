@@ -1,0 +1,62 @@
+{
+  "triggers": {
+    "opens": [
+      "{thing} irekitzen da",
+      "norbaitek {thing} irekitzen du"
+    ],
+    "closes": [
+      "{thing} ixten da",
+      "norbaitek {thing} ixten du"
+    ],
+    "motion": [
+      "{thing} mugimendua dago",
+      "norbait {thing} mugitzen da",
+      "norbait {thing} sartzen da"
+    ],
+    "pressed": [
+      "{thing} sakatzen da",
+      "norbaitek {thing} sakatzen du"
+    ],
+    "on": [
+      "{thing} pizten da",
+      "norbaitek {thing} pizten du"
+    ],
+    "off": [
+      "{thing} itzaltzen da",
+      "norbaitek {thing} itzaltzen du"
+    ],
+    "below": [
+      "{thing} tenperatura {n} gradutik behera jaisten da",
+      "{thing} {n} gradutik behera jaisten da"
+    ],
+    "above": [
+      "{thing} tenperatura {n} gradutik gora igotzen da",
+      "{thing} {n} gradutik gora igotzen da"
+    ]
+  },
+  "conditions": {
+    "is_on": [
+      "{thing} piztuta dago"
+    ],
+    "is_off": [
+      "{thing} itzalita dago",
+      "{thing} ez dago piztuta"
+    ],
+    "is_open": [
+      "{thing} irekita dago",
+      "{thing} ez dago itxita"
+    ],
+    "is_closed": [
+      "{thing} itxita dago",
+      "{thing} ez dago irekita"
+    ],
+    "below": [
+      "{thing} {n} gradu baino gutxiago dago",
+      "{thing} tenperatura {n} gradutik behera dago"
+    ],
+    "above": [
+      "{thing} {n} gradu baino gehiago dago",
+      "{thing} tenperatura {n} gradutik gora dago"
+    ]
+  }
+}
