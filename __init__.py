@@ -15,6 +15,11 @@ names – is ovos-PHAL-plugin-home, and the skill talks to it over the bus
 When the home doesn't know the thing and the device is linked to Home
 Assistant (ovos-assist-pipeline-plugin's link), the sentence goes to Home
 Assistant's Assist instead, so nothing is lost by having both.
+
+Said for later ("turn on the heat in the car in an hour", ovos-skill-when),
+the command is prepared when it is said: the handler runs dry – the thing is
+found now, "which one?" is asked now, "I can't find it" is said now – and
+the ``ovos.home.set`` it would have sent is what gets sent at the time.
 """
 from __future__ import annotations
 
@@ -47,6 +52,18 @@ SAID_JUST_NOW = 5.0
 #: within this (s); the answer is remembered for HOME_SEEN_FOR (s)
 HOME_PROBE = 0.8
 HOME_SEEN_FOR = 30.0
+#: intents that change something, and so can be planned for later (ovos-skill-when)
+PREPARABLE = {
+    "turn_on.intent": "handle_turn_on", "turn_off.intent": "handle_turn_off",
+    "brightness.intent": "handle_brightness", "brighter.intent": "handle_brighter",
+    "dimmer.intent": "handle_dimmer", "color.intent": "handle_color",
+    "heat_set.intent": "handle_heat_set", "warmer.intent": "handle_warmer",
+    "colder.intent": "handle_colder", "open.intent": "handle_open", "close.intent": "handle_close",
+}
+#: what a dry run may say that means "this can't be planned" – said now, not later
+REFUSALS = {"not_found", "no_room", "no_value", "no_color", "cant"}
+#: what is sent to the home, and so is kept for later instead
+CHANGES = ("ovos.home.set", "ovos.home.scene.activate")
 
 _NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
 
@@ -81,17 +98,23 @@ class HomeSkill(OVOSSkill):
     _peer_said = (None, -1e9)
     #: (is there a home, when that was found out)
     _home_seen = (False, -1e9)
+    #: while a command is prepared for later: what it would send and say
+    _dry = None
 
     def initialize(self):
         #: the last utterance from each OVOS device, to answer it there later
         self.heard: dict[str, Message] = {}
         self.add_event("recognizer_loop:utterance", self._remember_device)
         self.add_event("ovos.home.event", self.handle_home_event)
+        self.add_event("ovos.when.prepare", self.handle_when_prepare)
 
     # ---- talking to the home ------------------------------------------------
 
     def _ask(self, msg_type: str, data: dict, message: Optional[Message] = None,
              timeout: float = TIMEOUT) -> Optional[dict]:
+        if self._dry is not None and msg_type in CHANGES:
+            self._dry["sent"].append({"type": msg_type, "data": data})
+            return {"ok": True}
         msg = (message.forward(msg_type, data) if message else Message(msg_type, data))
         reply = self.bus.wait_for_response(msg, timeout=timeout)
         answer = reply.data if reply else None
@@ -112,6 +135,9 @@ class HomeSkill(OVOSSkill):
 
     def _no_home(self) -> None:
         """The home didn't answer - unless it was just said which device didn't."""
+        if self._dry is not None:
+            self._dry["no_home"] = True
+            return
         if time.monotonic() - self._peer_said[1] > SAID_JUST_NOW:
             self.speak_dialog("no_home")
 
@@ -235,6 +261,15 @@ class HomeSkill(OVOSSkill):
         """Hand the sentence to Home Assistant's Assist, if the device is linked."""
         utterance = message.data.get("utterance", "")
         if not utterance:
+            return False
+        if self._dry is not None:
+            # linked to Home Assistant: it gets the sentence at the time, so
+            # there is nothing to prepare; not linked: "I can't find it" now
+            msg = message.forward("ovos.assist.ping", {})
+            reply = self.bus.wait_for_response(msg, "ovos.assist.available", timeout=HOME_PROBE)
+            if reply and reply.data.get("available"):
+                self._dry["assist"] = True
+                return True
             return False
         reply = self._ask("ovos.assist.process", {"utterance": utterance, "lang": self._lang(message)},
                           message, timeout=ASSIST_TIMEOUT)
@@ -529,6 +564,42 @@ class HomeSkill(OVOSSkill):
             return self.speak_dialog("none_on")
         names = [self._spoken({**d, "type": "device"}, rooms) for d in on]
         self.speak_dialog("lights_on", {"names": self._join(message, names, "and"), "count": len(on)})
+
+    # ---- said for later (ovos-skill-when) ---------------------------------------
+
+    def handle_when_prepare(self, message: Message):
+        """ovos.when.prepare: run the handler dry, so the thing is found now and
+        what it would send is kept for the time. Answers ovos.when.prepare.response
+        with {message} – or {refuse} when it can't be done – or nothing (the
+        matched intent is then kept as it is)."""
+        if message.data.get("skill_id") != self.skill_id:
+            return
+        kept = message.data.get("message") or {}
+        method = PREPARABLE.get((kept.get("type") or "").split(":")[-1])
+        if not method:
+            return
+        token = message.data.get("token")
+        # "which one?" may be asked now: ask for the time that takes
+        self.bus.emit(message.reply("ovos.when.prepare.response", {"token": token, "wait": True}))
+        data = dict(kept.get("data") or {})
+        data.setdefault("utterance", message.data.get("utterance", ""))
+        run = Message(kept["type"], data, dict(message.context or {}))
+        said = []
+        speak_dialog = self.speak_dialog
+        self._dry = {"sent": [], "no_home": False, "assist": False}
+        self.speak_dialog = lambda key, data=None, *a, **k: said.append((key, data or {}))
+        try:
+            getattr(self, method)(run)
+        finally:
+            dry, self._dry = self._dry, None
+            self.speak_dialog = speak_dialog
+        answer = {"token": token}
+        if len(dry["sent"]) == 1 and not dry["assist"]:
+            answer["message"] = dry["sent"][0]
+        elif not dry["sent"] and said and said[-1][0] in REFUSALS and not dry["no_home"]:
+            key, values = said[-1]
+            answer["refuse"] = self.dialog_renderer.render(key, values) if self.dialog_renderer else key
+        self.bus.emit(message.reply("ovos.when.prepare.response", answer))
 
     # ---- what happens in the house --------------------------------------------
 
