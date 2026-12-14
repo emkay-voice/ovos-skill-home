@@ -1,0 +1,74 @@
+{
+  "triggers": {
+    "opens": [
+      "{thing} opengaat",
+      "{thing} wordt geopend",
+      "{thing} opent",
+      "iemand {thing} opent"
+    ],
+    "closes": [
+      "{thing} dichtgaat",
+      "{thing} wordt gesloten",
+      "{thing} sluit",
+      "iemand {thing} sluit"
+    ],
+    "motion": [
+      "er beweging is in {thing}",
+      "iemand beweegt in {thing}",
+      "iemand {thing} binnenkomt"
+    ],
+    "pressed": [
+      "{thing} wordt ingedrukt",
+      "iemand op {thing} drukt"
+    ],
+    "on": [
+      "{thing} aangaat",
+      "{thing} wordt aangezet",
+      "iemand {thing} aanzet"
+    ],
+    "off": [
+      "{thing} uitgaat",
+      "{thing} wordt uitgezet",
+      "iemand {thing} uitzet"
+    ],
+    "below": [
+      "de temperatuur in {thing} onder {n} graden komt",
+      "het kouder dan {n} graden wordt in {thing}",
+      "{thing} onder {n} graden komt"
+    ],
+    "above": [
+      "de temperatuur in {thing} boven {n} graden komt",
+      "het warmer dan {n} graden wordt in {thing}",
+      "{thing} boven {n} graden komt"
+    ]
+  },
+  "conditions": {
+    "is_on": [
+      "{thing} aan is",
+      "{thing} aanstaat"
+    ],
+    "is_off": [
+      "{thing} uit is",
+      "{thing} uitstaat",
+      "{thing} niet aan is"
+    ],
+    "is_open": [
+      "{thing} open is",
+      "{thing} openstaat",
+      "{thing} niet dicht is"
+    ],
+    "is_closed": [
+      "{thing} dicht is",
+      "{thing} gesloten is",
+      "{thing} niet open is"
+    ],
+    "below": [
+      "het onder {n} graden is in {thing}",
+      "de temperatuur in {thing} onder {n} graden is"
+    ],
+    "above": [
+      "het boven {n} graden is in {thing}",
+      "de temperatuur in {thing} boven {n} graden is"
+    ]
+  }
+}
