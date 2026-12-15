@@ -29,3 +29,5 @@
 {"utterance": "hvilke lamper er tændt", "lang": "da-DK", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
 {"utterance": "hvor er der tændt lys", "lang": "da-DK", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
 {"utterance": "er der nogen lamper tændt", "lang": "da-DK", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
+{"utterance": "start støvsugeren", "lang": "da-DK", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent"}
+{"utterance": "send støvsugeren hjem", "lang": "da-DK", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent"}
