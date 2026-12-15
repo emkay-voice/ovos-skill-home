@@ -4,3 +4,5 @@ turn {thing} off
 switch {thing} off
 turn off the (light|lights)
 (light|lights) off
+send {thing} home
+send {thing} back to (the|its) (dock|base|charger)
