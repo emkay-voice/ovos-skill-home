@@ -1,0 +1,58 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.assist.ping:
+    when: hand the sentence to Home Assistant's Assist, if the device is linked
+  ovos.home.get:
+    when: is there a home to ask – here, or borrowed from another device?
+  ovos.when.condition.check.response:
+    when: answers ovos.when.condition.check
+    data: '{ok, token}'
+  ovos.when.condition.parse.response:
+    when: '''the light is off'', ''it is below 18 degrees in the living room'''
+    data: '{condition, describe, source, text, token}'
+  ovos.when.prepare.response:
+    when: 'ovos.when.prepare: run the handler dry, so the thing is found now and what it would send is kept for
+      the time'
+    data: '{token, wait}'
+  ovos.when.source.ready:
+    when: at start – tells Planlagt (ovos-skill-when) it is a source of events, so it hears again what to watch
+    data: '{source}'
+  ovos.when.sources.describe.response:
+    when: '''What can you keep an eye on?'' – a few examples in the user''s language'
+    data: '{examples, source, token}'
+  ovos.when.trigger.parse.response:
+    when: '''the front door opens'', ''there is motion in the hallway'', ''the living room goes below 18 degrees'''
+    data: '{describe, index, source, token, trigger}'
+  ovos.when.triggered:
+    when: something a rule waits for happened – tells Planlagt
+    data: '{rule_id}'
+  speak:
+    when: says a line
+    data: '{lang, utterance}'
+listens:
+  ovos.assist.available:
+    does: follows whether Home Assistant's Assist can be reached
+  ovos.home.changed:
+    does: A light turned on, a temperature crossing a line – on the change
+  ovos.home.event:
+    does: says what happens in the house (a door, smoke, a leak …), as the home's announce rules say – and is a
+      source for Planlagt's rules
+  ovos.when.condition.check:
+    does: answers whether a rule's condition holds now
+  ovos.when.condition.parse:
+    does: reads an "if …" part of a rule, when it is about what this source knows
+  ovos.when.prepare:
+    does: 'ovos.when.prepare: run the handler dry, so the thing is found now and what it would send is kept for
+      the time'
+  ovos.when.sources.describe:
+    does: answers with what it can watch, with examples the way a user would say them
+  ovos.when.trigger.parse:
+    does: reads the "when …" part of a rule, when it is about what this source watches
+  ovos.when.unwatch:
+    does: stops watching for a rule's trigger
+  ovos.when.watch:
+    does: starts watching for a rule's trigger
+  recognizer_loop:utterance:
+    does: follows what was said
