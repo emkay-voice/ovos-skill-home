@@ -4,8 +4,22 @@
 emits:
   ovos.assist.ping:
     when: asks whether Home Assistant's Assist is linked, to hand sentences on to it
+  ovos.assist.process:
+    when: hands a sentence to Home Assistant's Assist
+  ovos.home.device.get:
+    when: asks a device's state
+  ovos.home.device.update:
+    when: remembers what the user called a device after "which one?"
+  ovos.home.find:
+    when: finds what the user means
   ovos.home.get:
     when: asks whether there is a home – here, or borrowed from another device
+  ovos.home.room.get:
+    when: asks a room's devices
+  ovos.home.scene.activate:
+    when: starts a scene, as said
+  ovos.home.set:
+    when: changes devices, as said
   ovos.when.condition.check.response:
     when: answers ovos.when.condition.check
     data: '{ok, token}'
@@ -33,11 +47,27 @@ emits:
 listens:
   ovos.assist.available:
     does: follows whether Home Assistant's Assist can be reached
+  ovos.assist.process.response:
+    does: the answer to ovos.assist.process, which it asked
   ovos.home.changed:
     does: a device's state changed – a trigger for Planlagt's rules (on the change)
+  ovos.home.device.get.response:
+    does: the answer to ovos.home.device.get, which it asked
+  ovos.home.device.update.response:
+    does: the answer to ovos.home.device.update, which it asked
   ovos.home.event:
     does: says what happens in the house (a door, smoke, a leak …), as the home's announce rules say – and is a
       source for Planlagt's rules
+  ovos.home.find.response:
+    does: the answer to ovos.home.find, which it asked
+  ovos.home.get.response:
+    does: the answer to ovos.home.get, which it asked
+  ovos.home.room.get.response:
+    does: the answer to ovos.home.room.get, which it asked
+  ovos.home.scene.activate.response:
+    does: the answer to ovos.home.scene.activate, which it asked
+  ovos.home.set.response:
+    does: the answer to ovos.home.set, which it asked
   ovos.when.condition.check:
     does: answers whether a rule's condition holds now
   ovos.when.condition.parse:
