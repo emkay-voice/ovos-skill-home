@@ -3,27 +3,26 @@
 
 emits:
   ovos.assist.ping:
-    when: hand the sentence to Home Assistant's Assist, if the device is linked
+    when: asks whether Home Assistant's Assist is linked, to hand sentences on to it
   ovos.home.get:
-    when: is there a home to ask – here, or borrowed from another device?
+    when: asks whether there is a home – here, or borrowed from another device
   ovos.when.condition.check.response:
     when: answers ovos.when.condition.check
     data: '{ok, token}'
   ovos.when.condition.parse.response:
-    when: '''the light is off'', ''it is below 18 degrees in the living room'''
+    when: reads a home condition ("the light is off", "below 18 degrees in the living room")
     data: '{condition, describe, source, text, token}'
   ovos.when.prepare.response:
-    when: 'ovos.when.prepare: run the handler dry, so the thing is found now and what it would send is kept for
-      the time'
+    when: answers Planlagt with a home command found now and kept for later
     data: '{token, wait}'
   ovos.when.source.ready:
     when: at start – tells Planlagt (ovos-skill-when) it is a source of events, so it hears again what to watch
     data: '{source}'
   ovos.when.sources.describe.response:
-    when: '''What can you keep an eye on?'' – a few examples in the user''s language'
+    when: answers what the home can watch, with examples
     data: '{examples, source, token}'
   ovos.when.trigger.parse.response:
-    when: '''the front door opens'', ''there is motion in the hallway'', ''the living room goes below 18 degrees'''
+    when: reads a home trigger ("the front door opens", "motion in the hallway")
     data: '{describe, index, source, token, trigger}'
   ovos.when.triggered:
     when: something a rule waits for happened – tells Planlagt
@@ -35,7 +34,7 @@ listens:
   ovos.assist.available:
     does: follows whether Home Assistant's Assist can be reached
   ovos.home.changed:
-    does: A light turned on, a temperature crossing a line – on the change
+    does: a device's state changed – a trigger for Planlagt's rules (on the change)
   ovos.home.event:
     does: says what happens in the house (a door, smoke, a leak …), as the home's announce rules say – and is a
       source for Planlagt's rules
@@ -44,8 +43,7 @@ listens:
   ovos.when.condition.parse:
     does: reads an "if …" part of a rule, when it is about what this source knows
   ovos.when.prepare:
-    does: 'ovos.when.prepare: run the handler dry, so the thing is found now and what it would send is kept for
-      the time'
+    does: finds the thing for a plan now, and keeps what it would send
   ovos.when.sources.describe:
     does: answers with what it can watch, with examples the way a user would say them
   ovos.when.trigger.parse:
