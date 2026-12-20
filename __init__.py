@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Optional
 
 from ovos_bus_client.message import Message
+from ovos_bus_names import add_event_both
 from ovos_bus_client.session import SessionManager
 from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
@@ -110,7 +111,7 @@ class HomeSkill(OVOSSkill):
     def initialize(self):
         #: the last utterance from each OVOS device, to answer it there later
         self.heard: dict[str, Message] = {}
-        self.add_event("recognizer_loop:utterance", self._remember_device)
+        add_event_both(self, "recognizer_loop:utterance", self._remember_device)   # and ovos.utterance.handle, once
         self.add_event("ovos.home.event", self.handle_home_event)
         self.add_event("ovos.when.prepare", self.handle_when_prepare)
         # a source for rules said to ovos-skill-when

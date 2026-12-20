@@ -23,6 +23,7 @@ dependencies = [
     "ovos-workshop>=0.0.15,<10.0.0",
     "ovos-number-parser",
     "ovos-PHAL-plugin-home>=0.1.0",
+    "ovos-bus-names>=0.1.0a1",
 ]
 
 [project.optional-dependencies]
