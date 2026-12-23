@@ -10,7 +10,10 @@ from padacioso.bracket_expansion import expand_parentheses
 import ovos_skill_home
 
 ROOT = Path(ovos_skill_home.__file__).resolve().parent / "locale"
-LANGS = sorted(p.name for p in ROOT.iterdir())
+#: Emkay's languages (emkay-voice/design's languages.json) have every text. Other
+#: languages come one file at a time from OVOS Localize, so they may be partial.
+LANGS = ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nb-NO", "nl-NL",
+         "pt-BR", "pt-PT", "sv-SE"]
 INTENTS = sorted(p.stem for p in (ROOT / "en-US").glob("*.intent"))
 DIALOGS = sorted(p.stem for p in (ROOT / "en-US").glob("*.dialog"))
 FILL = {"thing": "kitchen lamp", "value": "40", "color": "blue"}
@@ -36,11 +39,6 @@ def container(lang):
 def fill(template, lang):
     values = {**FILL, **FILL_LANG.get(lang, {})}
     return re.sub(r"\{(\w+)\}", lambda m: values[m.group(1)], template)
-
-
-def test_all_emkay_languages():
-    assert LANGS == ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES",
-                     "it-IT", "nb-NO", "nl-NL", "pt-BR", "pt-PT", "sv-SE"]
 
 
 @pytest.mark.parametrize("lang", LANGS)
