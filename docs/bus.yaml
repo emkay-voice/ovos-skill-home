@@ -13,7 +13,7 @@ emits:
   ovos.home.find:
     when: finds what the user means
   ovos.home.get:
-    when: asks whether there is a home – here, or borrowed from another device
+    when: asks whether there is a home – here, or borrowed from another device – and what is in it, for "start {name}"
   ovos.home.room.get:
     when: asks a room's devices
   ovos.home.scene.activate:
@@ -68,6 +68,8 @@ listens:
     does: the answer to ovos.home.scene.activate, which it asked
   ovos.home.set.response:
     does: the answer to ovos.home.set, which it asked
+  ovos.home.updated:
+    does: things or scenes came, went or got new names – asks for them again, for "start {name}"
   ovos.when.condition.check:
     does: answers whether a rule's condition holds now
   ovos.when.condition.parse:

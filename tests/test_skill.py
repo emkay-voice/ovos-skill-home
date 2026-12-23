@@ -244,3 +244,38 @@ def test_an_emkay_with_no_home_goes_straight_to_home_assistant(monkeypatch):
     assert time.monotonic() - t < 2
     s.speak.assert_called_once_with("Slukket lyset i stuen")
     assert said(s) == []
+
+
+def test_start_knows_the_names_that_can_be_started(skill, monkeypatch, tmp_path):
+    """ "start {thing}" is only for the things and scenes there are: "start a timer" isn't one (#11)."""
+    lines = {}
+    intents = MagicMock(registered_intents=[("turn_on", {})])
+    intents.register_padatious_intent = lambda name, path, lang: lines.__setitem__(
+        lang, (name, open(path, encoding="utf-8").read().splitlines()))
+    monkeypatch.setattr(sk.HomeSkill, "native_langs", ["da-DK", "en-US"], raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "file_system", MagicMock(path=str(tmp_path)), raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "skill_id", "home.test", raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "res_dir", str(sk.LOCALE.parent), raising=False)
+    monkeypatch.setattr(sk.HomeSkill, "intent_service", intents, raising=False)
+    monkeypatch.setattr(sk, "ResourceFile", lambda folder, name: MagicMock(file_path=sk.LOCALE / folder / name))
+    skill.load_lang = lambda _, lang: MagicMock(types=MagicMock(intent=lang, vocabulary=lang))
+    skill.add_event = MagicMock()
+    skill._start_names, skill._start_handler = {}, False
+    skill._know_what_starts()
+    name, said_da = lines["da-DK"]
+    assert name == "home.test:start" and "start støvsugeren" in said_da and not any("{" in ln for ln in said_da)
+    home = {"scenes": [{"id": "s1", "name": "Filmaften"}],
+            "devices": [{"id": "d1", "name": "Robert", "kind": "vacuum", "aliases": ["Robbie"]},
+                        {"id": "d2", "name": "Loftlampe", "kind": "light"}]}
+    skill.handle_home_seen(Message("ovos.home.get.response", home))
+    said_da = lines["da-DK"][1]
+    assert {"start filmaften", "start robert", "start robbie", "start støvsugeren"} <= set(said_da)
+    assert "start loftlampe" not in said_da
+    lines.clear()
+    skill.handle_home_seen(Message("ovos.home.get.response", home))
+    assert not lines                                            # nothing new: nothing to train
+    turned_on = []
+    skill.handle_turn_on = lambda m: turned_on.append(m.data["thing"])
+    skill.handle_start(msg(utterance="start filmaften"))
+    skill.handle_start(msg(utterance="Start støvsugeren"))
+    assert turned_on == ["filmaften", "støvsugeren"]

@@ -82,5 +82,47 @@ def test_skill_json_and_colours(lang):
     assert len(colours) >= 8
     for v in colours.values():
         assert v in ("warm", "cold", "white") or (isinstance(v, list) and 0 <= v[0] <= 360 and 0 <= v[1] <= 100)
-    for voc in ("all", "or", "and", "to", "heat", "in"):
+    for voc in ("all", "or", "and", "to", "heat", "in", "not_home", "appliance"):
         assert lines(lang, voc, "voc")
+
+
+#: sentences the home took from the volume, the alarms and the parrot (#11)
+OTHERS = {
+    "ca-ES": ["apuja el volum, si us plau", "posa el volum al 15 per cent", "engega el mode lloro"],
+    "da-DK": ["skru op for lydstyrken, tak", "sæt en timer til tyve minutter", "slå papegøjetilstand til",
+              "sæt en påmindelse til i aften klokken otte", "slå lydløs fra"],
+    "de-DE": ["dreh die Lautstärke ein bisschen hoch", "mach den Ton wieder an", "starte bitte den Papageienmodus"],
+    "en-US": ["set the volume level to low please", "turn the parrot off", "set an alarm to play the news at 6"],
+    "es-ES": ["sube un poquito el volumen", "apaga el modo loro", "activa o desactiva el silencio"],
+    "eu-ES": ["igo pixka bat bolumena", "itzali loro-modua", "piztu berriro soinua"],
+    "fr-FR": ["mets le son à 15 pour cent", "éteins le mode perroquet", "lance un compte à rebours de 20 minutes"],
+    "gl-ES": ["sube o volume, por favor", "apaga o modo papagaio", "baixa a prioridade da miña alarma"],
+    "it-IT": ["alza il volume fino in fondo", "spegni la modalità pappagallo"],
+    "nl-NL": ["zet het volume op hoog alsjeblieft", "zet een timer op tien minuten", "zet papegaaimodus aan"],
+    "pt-BR": ["aumenta um pouquinho o volume", "liga o som de novo", "liga um timer de meia hora pra mim"],
+    "pt-PT": ["põe o próximo temporizador a acabar mais cedo", "liga lá o modo papagaio", "aumenta o volume todo"],
+    "sv-SE": ["skruva upp volymen så högt det går", "stäng av papegojläget", "sätt min timer till prioritet 5"],
+}
+
+
+def says_another(lang, text):
+    """As Padatious reads an intent's blacklist: a whole word or phrase."""
+    return any(re.search(rf"\b{re.escape(w.lower())}\b", text.lower()) for w in lines(lang, "not_home", "voc"))
+
+
+@pytest.mark.parametrize("lang", sorted(OTHERS))
+def test_other_skills_keep_their_sentences(lang):
+    for said in OTHERS[lang]:
+        assert says_another(lang, said), said
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_homes_own_sentences_are_not_anothers(lang):
+    for name in INTENTS:
+        for template in lines(lang, name, "intent"):
+            for utt in expand_parentheses(template):
+                assert not says_another(lang, fill(utt, lang)), utt
+    for thing in lines(lang, "appliance", "voc"):
+        assert not says_another(lang, thing), thing
+    # "timer" is hours in Danish and Norwegian: "in two hours" is still for the home
+    assert not says_another("da-DK", "tænd lampen om to timer") and not says_another("nb-NO", "slå på lampen om to timer")

@@ -37,6 +37,7 @@ from ovos_bus_client.message import Message
 from ovos_bus_names import add_event_both
 from ovos_bus_client.session import SessionManager
 from ovos_workshop.decorators import intent_handler
+from ovos_workshop.resource_files import ResourceFile
 from ovos_workshop.skills import OVOSSkill
 
 from . import when_source
@@ -49,6 +50,11 @@ ASSIST_TIMEOUT = 10.0
 STEP = 25
 HEAT_STEP = 1.0
 LOCALE = Path(__file__).resolve().parent / "locale"
+#: "turn up {thing}" also fits "turn up the volume": a sentence with one of
+#: these words (not_home.voc) is another skill's
+NOT_HOME = ["not_home"]
+#: what is started by its own name: "start Robert", besides the scenes
+STARTED = {"vacuum", "fan", "air_purifier", "outlet", "switch", "other"}
 #: when the home is borrowed from another device (ovos-PHAL-plugin-peers) and
 #: that device can't help, peers answers for it: which dialog says so
 PEER_ERRORS = {"peer_unavailable": "peer_unavailable", "peer_timeout": "peer_timeout",
@@ -61,7 +67,7 @@ HOME_PROBE = 0.8
 HOME_SEEN_FOR = 30.0
 #: intents that change something, and so can be planned for later (ovos-skill-when)
 PREPARABLE = {
-    "turn_on.intent": "handle_turn_on", "turn_off.intent": "handle_turn_off",
+    "start.intent": "handle_start", "turn_on.intent": "handle_turn_on", "turn_off.intent": "handle_turn_off",
     "brightness.intent": "handle_brightness", "brighter.intent": "handle_brighter",
     "dimmer.intent": "handle_dimmer", "color.intent": "handle_color",
     "heat_set.intent": "handle_heat_set", "warmer.intent": "handle_warmer",
@@ -126,6 +132,13 @@ class HomeSkill(OVOSSkill):
             self.add_event("ovos.when." + msg_type, handler)
         self.add_event("ovos.home.changed", self.handle_home_changed)
         self.bus.emit(Message("ovos.when.source.ready", {"source": when_source.SOURCE}))
+        # "start {thing}" only with the names of things one starts
+        self._start_names: dict[str, list[str]] = {}
+        self._start_handler = False
+        self._know_what_starts()
+        self.add_event("ovos.home.updated", self.handle_home_updated)
+        self.add_event("ovos.home.get.response", self.handle_home_seen)
+        self.bus.emit(Message("ovos.home.get"))
 
     # ---- talking to the home ------------------------------------------------
 
@@ -370,17 +383,62 @@ class HomeSkill(OVOSSkill):
         result = self._set(message, self._target(found, kind), {"on": on})
         self._report(message, result, "on" if on else "off", {"name": found["name"]})
 
-    @intent_handler("turn_on.intent")
+    @intent_handler("turn_on.intent", voc_blacklist=NOT_HOME)
     def handle_turn_on(self, message):
         self._on_off(message, True)
 
-    @intent_handler("turn_off.intent")
+    def handle_home_updated(self, message):
+        """Things or scenes came, went or got new names."""
+        self.bus.emit(message.forward("ovos.home.get", {}))
+
+    def handle_home_seen(self, message):
+        home = message.data
+        if home.get("devices") is None and home.get("scenes") is None:
+            return
+        self._know_what_starts([n for thing in [*(home.get("scenes") or []),
+                                                *(d for d in home.get("devices") or [] if d.get("kind") in STARTED)]
+                                for n in [thing.get("name"), *(thing.get("aliases") or [])] if n])
+
+    def _know_what_starts(self, names=()):
+        """Fill start.intent ("start {thing}") with appliance.voc and the home's own names.
+
+        Wide open it took "start a timer for five minutes" and "start the parrot mode"."""
+        registered = [name for name, _ in list(self.intent_service.registered_intents)]
+        # an older ovos-workshop has the file's ending in the intent's name
+        intent = f"{self.skill_id}:start" + (".intent" if "turn_on.intent" in registered else "")
+        own = {" ".join(re.findall(r"[\w'-]+", n.casefold())) for n in names} - {""}
+        for lang in self.native_langs:
+            types = self.load_lang(self.res_dir, lang).types
+            template = ResourceFile(types.intent, "start.intent").file_path
+            things = ResourceFile(types.vocabulary, "appliance.voc").file_path
+            if not template or not things:
+                continue
+            read = lambda f: [ln.strip() for ln in Path(f).read_text(encoding="utf-8").splitlines() if ln.strip()]
+            known = sorted({*read(things), *own})
+            if known == self._start_names.get(lang):
+                continue
+            self._start_names[lang] = known
+            path = Path(self.file_system.path) / f"start_{lang}.intent"
+            path.write_text("\n".join(ln.replace("{thing}", n) for ln in read(template) for n in known) + "\n",
+                            encoding="utf-8")
+            self.intent_service.register_padatious_intent(intent, str(path), lang)
+        if self._start_names and not self._start_handler:
+            self._start_handler = True
+            self.add_event(intent, self.handle_start, "mycroft.skill.handler", activation=True, is_intent=True)
+
+    def handle_start(self, message):
+        """"Start the vacuum", "start movie night": the name is in the sentence."""
+        said = (message.data.get("utterance") or "").casefold()
+        names = {n for known in self._start_names.values() for n in known if n in said}
+        self.handle_turn_on(message.forward(message.msg_type, dict(message.data, thing=max(names, key=len, default=""))))
+
+    @intent_handler("turn_off.intent", voc_blacklist=NOT_HOME)
     def handle_turn_off(self, message):
         self._on_off(message, False)
 
     # ---- light ----------------------------------------------------------------
 
-    @intent_handler("brightness.intent")
+    @intent_handler("brightness.intent", voc_blacklist=NOT_HOME)
     def handle_brightness(self, message):
         value = number(message.data.get("value", ""), self._lang(message))
         if value is None:
@@ -423,11 +481,11 @@ class HomeSkill(OVOSSkill):
                            change={"brightness": sign * STEP})
         self._report(message, result, "brighter" if sign > 0 else "dimmer", {"name": found["name"]})
 
-    @intent_handler("brighter.intent")
+    @intent_handler("brighter.intent", voc_blacklist=NOT_HOME)
     def handle_brighter(self, message):
         self._brighter(message, +1)
 
-    @intent_handler("dimmer.intent")
+    @intent_handler("dimmer.intent", voc_blacklist=NOT_HOME)
     def handle_dimmer(self, message):
         self._brighter(message, -1)
 
@@ -435,7 +493,7 @@ class HomeSkill(OVOSSkill):
         f = locale_file(self._lang(message), "colors.json")
         return json.loads(f.read_text(encoding="utf-8")) if f else {}
 
-    @intent_handler("color.intent")
+    @intent_handler("color.intent", voc_blacklist=NOT_HOME)
     def handle_color(self, message):
         said = (message.data.get("color") or "").casefold().strip()
         table = self.colours(message)
@@ -454,7 +512,7 @@ class HomeSkill(OVOSSkill):
 
     # ---- heat ---------------------------------------------------------------
 
-    @intent_handler("heat_set.intent")
+    @intent_handler("heat_set.intent", voc_blacklist=NOT_HOME)
     def handle_heat_set(self, message):
         value = number(message.data.get("value", ""), self._lang(message))
         if value is None:
@@ -539,11 +597,11 @@ class HomeSkill(OVOSSkill):
         result = self._set(message, self._target(found, "blind"), {"position": position})
         self._report(message, result, "opened" if position else "closed", {"name": found["name"]})
 
-    @intent_handler("open.intent")
+    @intent_handler("open.intent", voc_blacklist=NOT_HOME)
     def handle_open(self, message):
         self._blind(message, 100)
 
-    @intent_handler("close.intent")
+    @intent_handler("close.intent", voc_blacklist=NOT_HOME)
     def handle_close(self, message):
         self._blind(message, 0)
 
@@ -594,7 +652,8 @@ class HomeSkill(OVOSSkill):
         if message.data.get("skill_id") != self.skill_id:
             return
         kept = message.data.get("message") or {}
-        method = PREPARABLE.get((kept.get("type") or "").split(":")[-1])
+        # a newer ovos-workshop names the intent without its file's ending
+        method = PREPARABLE.get((kept.get("type") or "").split(":")[-1].removesuffix(".intent") + ".intent")
         if not method:
             return
         token = message.data.get("token")

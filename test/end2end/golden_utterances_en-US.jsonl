@@ -30,5 +30,5 @@
 {"utterance": "which lights are on", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
 {"utterance": "which lamps are on", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
 {"utterance": "what lights are on", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "which_on.intent", "machine_generated": true}
-{"utterance": "start the vacuum", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_on.intent"}
+{"utterance": "start the vacuum", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "start.intent"}
 {"utterance": "send the vacuum home", "lang": "en-US", "skill_id": "ovos-skill-home.emkay-voice", "intent_label": "turn_off.intent"}
